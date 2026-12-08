@@ -103,6 +103,20 @@ type, L-bracket, U-channel, Z-bracket with notch, 45°+hem bracket, sharp bend +
 and a non-sheet block). `pytest tests` checks the recognised features and dimensions against that ground truth.
 Flat lengths match the textbook formula, e.g. U-channel 30+80+30 + 2·(π/2)(3+0.44·1.5) = 151.498.
 
+## Seminar lab
+
+`lab/` holds a hands-on lab for teaching the method (four exercises, about 75 minutes):
+
+```
+python lab/lab.py samples/l_bracket.step   # run your functions on one part
+python lab/check.py                        # check every exercise on all sample parts
+python lab/check.py --solution             # the same checks on lab/solution.py
+```
+
+Students fill in the TODOs in `lab/lab.py`: listing faces with OpenCASCADE (exercise 1), thickness and walls
+(exercise 2), bends and bend allowance (exercise 3), and a rule of their own (exercise 4).
+`check.py` compares their answers with the full recognizer.
+
 ## Known limitations
 
 * Cutouts that cross a bend, and rectangular notches/bend reliefs on the outer contour, are not classified as features.
@@ -121,6 +135,7 @@ docs/                  GitHub Pages site (index.html, app.js, worker.js, recogni
 docs/vendor/occt/      OpenCASCADE WebAssembly build (LGPL-2.1, see LICENSE there)
 docs/vendor/three/     three.js (MIT)
 docs/samples/          sample STEP files used by the site
+lab/                   seminar lab: starter with TODOs, checker, reference solution
 smfr/                  Python package: recognizer, CLI, sample-part generator
 samples/               sample STEP files (ground truth for the tests)
 tests/                 pytest suite + JS/Python cross-check

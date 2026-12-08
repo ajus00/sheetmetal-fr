@@ -887,3 +887,11 @@ def recognize_shape(shape, thickness=None, k_factor=0.44):
 
 def recognize_step(path, thickness=None, k_factor=0.44):
     return recognize_shape(read_step(path), thickness, k_factor)
+
+
+def load_faces(path):
+    """Steps 1-2 only, for the seminar lab: read a STEP file and characterise
+    the faces of its first solid. Returns (faces, inside): FaceInfo records and
+    a test inside(plane_face, point) -> bool."""
+    rec = SheetMetalRecognizer(solids_of(read_step(path))[0])
+    return rec.faces, rec._point_on_plane_face

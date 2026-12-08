@@ -19,6 +19,8 @@ jobs:
         run: pip install -r requirements.txt
       - name: Python tests (reference implementation)
         run: python -m pytest -q tests
+      - name: Seminar lab solution passes its checks
+        run: python lab/check.py --solution
       - name: Browser recognizer agrees with Python
         run: |
           python -m smfr samples/*.step -q --json out/json
