@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sheet Metal Feature Recognition from STEP files</title>
+  <meta name="description" content="Upload a STEP file and recognise sheet metal features: thickness, flanges, bends, holes, slots, cutouts, notches, hems and flat pattern estimates. Runs entirely in your browser.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 24 L16 24 Q20 24 20 20 L20 6' fill='none' stroke='%23f28e2b' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three/three.module.js",
+                   "three/addons/OrbitControls.js": "./vendor/three/OrbitControls.js" } }
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 24 L16 24 Q20 24 20 20 L20 6" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>
+      <div>
+        <h1>Sheet Metal Feature Recognition</h1>
+        <p>Find bends, flanges, holes and cutouts in STEP files. Everything runs in your browser.</p>
+      </div>
+    </div>
+    <nav>
+      <a href="#how">How it works</a>
+      <a href="#python">Python CLI</a>
+      <a id="repo-link" href="https://github.com/" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </header>
+
+  <main class="app">
+    <aside class="panel left">
+      <section>
+        <h2>1 · Load a part</h2>
+        <label id="drop" class="drop" tabindex="0">
+          <input id="file" type="file" accept=".step,.stp,.STEP,.STP" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span><strong>Drop a STEP file</strong> or click to browse</span>
+          <small>.step / .stp · stays on your computer</small>
+        </label>
+        <p class="hint">…or try a sample part:</p>
+        <div id="samples" class="chips"></div>
+      </section>
+      <section>
+        <h2>2 · Settings</h2>
+        <div class="field">
+          <label for="kfactor">K-factor <span class="muted">(bend allowance)</span></label>
+          <input id="kfactor" type="number" min="0" max="1" step="0.01" value="0.44">
+        </div>
+        <div class="field">
+          <label for="thick">Thickness override <span class="muted">(mm, blank = detect)</span></label>
+          <input id="thick" type="number" min="0" step="0.01" placeholder="auto">
+        </div>
+        <button id="rerun" class="btn" disabled>Re-run analysis</button>
+      </section>
+      <section>
+        <h2>Legend</h2>
+        <ul class="legend" id="legend"></ul>
+      </section>
+    </aside>
+
+    <section class="viewer-wrap">
+      <div id="viewer" class="viewer" aria-label="3D view of the part"></div>
+      <div id="tooltip" class="tooltip" hidden></div>
+      <div id="overlay" class="overlay">
+        <div class="overlay-card">
+          <div class="spinner" id="spinner" hidden></div>
+          <p id="status">Load a STEP file or pick a sample part.</p>
+          <div class="progress" id="progress" hidden><div id="progress-bar"></div></div>
+        </div>
+      </div>
+      <div class="viewer-tools">
+        <button class="icon-btn" id="fit" title="Fit view">⤢ Fit</button>
+        <button class="icon-btn" id="clearsel" title="Clear selection">✕ Clear selection</button>
+        <label class="toggle"><input type="checkbox" id="edges" checked> Edges</label>
+        <select id="solid" hidden aria-label="Solid body"></select>
+      </div>
+      <div id="filename" class="filename"></div>
+    </section>
+
+    <aside class="panel right">
+      <div id="results-empty" class="empty">Results will appear here.</div>
+      <div id="results" hidden>
+        <div class="verdict" id="verdict"></div>
+        <div class="stats" id="stats"></div>
+        <div class="tree" id="tree"></div>
+        <div id="features"></div>
+        <div class="props" id="props" hidden></div>
+        <div class="downloads">
+          <button class="btn ghost" id="dl-json">Download JSON</button>
+          <button class="btn ghost" id="dl-csv">Download CSV</button>
+        </div>
+        <ul class="warnings" id="warnings"></ul>
+      </div>
+    </aside>
+  </main>
+
+  <article class="docs" id="how">
+    <h2>How it works</h2>
+    <p>The STEP file is read by <a href="https://dev.opencascade.org/" target="_blank" rel="noopener">Open CASCADE</a>
+      compiled to WebAssembly, so the exact B-rep geometry is used and nothing is uploaded.
+      The recogniser walks the face adjacency graph using rules that hold for parts of uniform thickness:</p>
+    <ol class="steps">
+      <li><b>Face analysis.</b> Surface type, outward normal, axis, radius, convexity, angular coverage, area.</li>
+      <li><b>Thickness.</b> For every planar face, find the nearest anti-parallel planar face that overlaps it. The area-weighted mode of those distances is <i>t</i>.</li>
+      <li><b>Walls / flanges.</b> Planar face pairs at distance <i>t</i>. The other planar faces are edge (thickness) faces.</li>
+      <li><b>Bends.</b> Coaxial concave + convex cylinders whose radii differ by <i>t</i>. A 360° pair is an extruded hole, a lone convex radius <i>t</i> is a sharp bend, and a bend of 170° or more is a hem.</li>
+      <li><b>Cutouts.</b> Inner loops of wall faces, grouped through their side faces and classified as round, countersunk or counterbored holes, obround slots, rectangles, rounded rectangles, polygons or irregular cutouts.</li>
+      <li><b>Contour.</b> Leftover concave radii become edge notches. Leftover convex radii become corner rounds.</li>
+      <li><b>Topology.</b> A breadth-first walk from the largest wall gives bend directions (up/down), offsets/joggles,
+        bend allowance <code>BA = θ·(R + K·t)</code>, bend deduction and a flat-pattern estimate.</li>
+    </ol>
+    <h3>Limitations</h3>
+    <ul>
+      <li>Louvers, embosses, lances and dimples are flagged as <i>unclassified regions</i> but not named yet.</li>
+      <li>Cutouts that cross a bend, and rectangular notches or bend reliefs on the outer contour, are shown as edge faces.</li>
+      <li>Bends must be cylindrical. The flat-blank size is given for a single chain of parallel bends. Otherwise use the developed area.</li>
+      <li>Results are geometric estimates. Check against your CAD system's flat pattern before production.</li>
+    </ul>
+    <h3 id="python">Python command-line tool</h3>
+    <p>The same algorithm is available as a Python package for batch processing (reference implementation; the browser version is checked against it):</p>
+    <pre><code>pip install cadquery-ocp numpy matplotlib
+python -m smfr part.step --json result.json --plot result.png</code></pre>
+  </article>
+
+  <footer class="foot">
+    Geometry kernel: Open CASCADE Technology (LGPL-2.1) via
+    <a href="https://github.com/sgenoud/replicad" target="_blank" rel="noopener">replicad-opencascadejs</a> ·
+    3D: <a href="https://threejs.org" target="_blank" rel="noopener">three.js</a> (MIT)
+  </footer>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

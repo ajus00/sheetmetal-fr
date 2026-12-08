@@ -1,0 +1,25 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+      - name: Python tests (reference implementation)
+        run: python -m pytest -q tests
+      - name: Browser recognizer agrees with Python
+        run: |
+          python -m smfr samples/*.step -q --json out/json
+          node tests/web_crosscheck.mjs out/json samples/*.step
