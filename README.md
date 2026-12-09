@@ -13,7 +13,7 @@ Give it a STEP file of a sheet metal part and it tells you what a sheet metal en
 and the **bend allowance and flat blank**. It handles both press-brake parts (flat walls, cylindrical bends) and
 **stamped or deep-drawn parts** whose surfaces are free-form B-splines.
 
-The web app runs entirely in your browser. The STEP file is never uploaded, so it is safe for confidential designs.
+The web app runs entirely in your browser. The STEP file is never uploaded, so it is safe for confidential design.
 
 ![The web app with a press-brake U-channel: bends, cutouts and walls listed next to the 3D view](docs/screenshot.png)
 
