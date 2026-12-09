@@ -32,6 +32,11 @@ for (const file of files) {
   const ck = (c) => [c.type, c.diameter, c.length, c.width, c.countersink_diameter, c.corner_radius].join("|");
   check(JSON.stringify(js.cutouts.map(ck).sort()) === JSON.stringify(py.cutouts.map(ck).sort()),
     `cutouts js=${js.cutouts.map(ck)} py=${py.cutouts.map(ck)}`);
+  check(js.analysis === py.analysis, `analysis ${js.analysis} vs ${py.analysis}`);
+  const fk = (f) => [f.area, f.depth, f.min_radius].join("|");
+  check(JSON.stringify((js.formed_regions || []).map(fk)) === JSON.stringify((py.formed_regions || []).map(fk)),
+    `formed regions js=${(js.formed_regions || []).map(fk)} py=${(py.formed_regions || []).map(fk)}`);
+  check((js.topology?.developable ?? null) === (py.topology?.developable ?? null), "developable");
   const fb = (r) => r.topology?.flat_blank_estimate?.length ?? null;
   check(close(fb(js), fb(py)), `flat blank ${fb(js)} vs ${fb(py)}`);
   check(close(js.topology?.developed_area_estimate ?? null, py.topology?.developed_area_estimate ?? null, 5e-3),

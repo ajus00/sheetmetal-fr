@@ -1,0 +1,37 @@
+<section id="drawn">
+<div class="head">
+<p class="eyebrow">WHEN THE RULES MEET A REAL PART</p>
+<h2>A stamped bracket breaks the plane/cylinder rules</h2>
+</div>
+<div class="split-l">
+<div class="col" style="gap:20px;">
+<p class="cb">A real 1.5 mm bracket exported from SolidWorks: 196 faces, of which <b class="ink">122 are B-spline and 14 toroidal</b>. Only 28 are planes. It is pressed in a die, not bent on a press brake.</p>
+<table>
+<tr><th></th><th>Plane/cylinder rules</th><th>General analysis</th></tr>
+<tr><td>Verdict</td><td>not sheet metal</td><td>sheet metal, stamped / drawn</td></tr>
+<tr><td>Area explained</td><td>7%</td><td>97%</td></tr>
+<tr><td>Walls</td><td>9 (mostly slivers)</td><td>6</td></tr>
+<tr><td>Bends</td><td>11, joined to 0–1 walls</td><td>8, joined to walls or the shell</td></tr>
+<tr><td>Drawn regions</td><td>–</td><td>3 (shell depth 27.6 mm)</td></tr>
+<tr><td>Holes Ø6.5</td><td>1 of 2</td><td>2 of 2</td></tr>
+<tr class="hl"><td>Unclassified</td><td>5 regions, 92% of the area</td><td>0</td></tr>
+</table>
+</div>
+<div class="col" style="gap:24px;">
+<div class="card o-edge">
+<p class="ct">Why the rules fail</p>
+<ul class="cl">
+<li>Thickness, walls and bends assume planes and cylinders</li>
+<li>Drawn skins are double-curved: the sheet was stretched</li>
+<li>So the faces never pair up the way the rules expect</li>
+</ul>
+</div>
+<div class="card b-edge">
+<p class="ct">The lesson</p>
+<p class="cb">A rule that tests the surface <i>type</i> is fragile. A rule that tests <i>geometry</i> (distance, normals) survives any CAD export.</p>
+</div>
+</div>
+</div>
+<div class="foot"><p class="fl">Sheet metal feature recognition · Seminar</p><div class="pnum"></div></div>
+<aside>This happened during the development of the course tool: a real bracket from industry was rejected as "not sheet metal". It is the best teaching moment in the seminar. The rules were correct for the parts we designed them on, and silently wrong on the first real part from a different process. Ask the class which assumption broke. Answer: surface type. Stamped and drawn parts, and many CAD exports of ordinary parts, describe the skins as B-spline surfaces even where they are flat or cylindrical. The next slide shows a method that asks only geometric questions.</aside>
+</section>

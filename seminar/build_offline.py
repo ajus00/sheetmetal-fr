@@ -30,6 +30,7 @@ BLOBS = {
     "8b7aebcb69cd84d6d284203303bf9d71": "z_bracket_offset.jpg",
     "2eab01f201771b141440fd744033564f": "mixed_collar.jpg",
     "65cacd18dcf7372115541def6c8585d4": "hem.jpg",
+    "ab039a8eedbed9e35e7f7ed6a39494d7": "drawn_cup.jpg",
 }
 
 ARROW = ('<svg viewBox="0 0 100 50" preserveAspectRatio="none" style="{style}" aria-hidden="true">'

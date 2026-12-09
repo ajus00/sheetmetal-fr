@@ -113,11 +113,20 @@
       <li><b>Topology.</b> A breadth-first walk from the largest wall gives bend directions (up/down), offsets/joggles,
         bend allowance <code>BA = θ·(R + K·t)</code>, bend deduction and a flat-pattern estimate.</li>
     </ol>
+    <h3>Stamped and drawn parts</h3>
+    <p>Stamped and drawn parts are made of free-form (B-spline) and toroidal skins, and the rules above find only fragments of them.
+      When the rules do not explain a part, a second analysis takes over. It does not care about surface types:</p>
+    <ol class="steps">
+      <li><b>Skins.</b> From every face, rays are cast into the material. Faces whose rays leave it at the same depth are the two skins of the sheet, and that depth is <i>t</i>.</li>
+      <li><b>Curvature.</b> The surface normals of each face are compared (its Gauss map). All equal means flat, all in one plane means bent (developable), and spread over an area means stretched or drawn.</li>
+      <li><b>Regions and holes.</b> Neighbouring faces of one kind form walls, bends (from a circle fit) and drawn regions. Each closed boundary loop other than the outer contour is a hole.</li>
+      <li><b>Blank.</b> Drawn regions cannot be unfolded. The app says so and estimates the blank area as volume / <i>t</i>.</li>
+    </ol>
     <h3>Limitations</h3>
     <ul>
       <li>Louvers, embosses, lances and dimples are flagged as <i>unclassified regions</i> but not named yet.</li>
       <li>Cutouts that cross a bend, and rectangular notches or bend reliefs on the outer contour, are shown as edge faces.</li>
-      <li>Bends must be cylindrical. The flat-blank size is given for a single chain of parallel bends. Otherwise use the developed area.</li>
+      <li>The flat-blank size is given for a single chain of parallel bends. Otherwise use the developed area. Drawn parts have no exact flat pattern.</li>
       <li>Results are geometric estimates. Check against your CAD system's flat pattern before production.</li>
     </ul>
     <h3 id="python">Python command-line tool</h3>

@@ -11,7 +11,7 @@ from .recognizer import recognize_step
 ROLE_COLORS = {
     "wall": "#c9ced6", "edge": "#7d8590", "bend_inner": "#f28e2b", "bend_outer": "#f6b26b",
     "cutout": "#4e79a7", "collar": "#76b7b2", "contour": "#59a14f", "unclassified": "#e15759",
-    "unassigned": "#e15759",
+    "unassigned": "#e15759", "formed": "#b07aa1",
 }
 
 
@@ -25,6 +25,8 @@ def text_report(path, res):
         L.append("  " + res.get("reason", "no walls found"))
         return "\n".join(L)
     L.append(f"Bounding box: {res['bounding_box']['size']}")
+    if res.get("analysis") == "formed":
+        return formed_report(L, res)
     L.append("Summary: " + ", ".join(f"{k}={v}" for k, v in res["summary"].items()))
     L.append("\nTopology:")
     for line in res["topology"]["wall_tree"]:
@@ -75,6 +77,53 @@ def text_report(path, res):
     return "\n".join(L)
 
 
+def formed_report(L, res):
+    topo = res["topology"]
+    L.append(f"Analysis: general (formed sheet) — process: {res['process']},"
+             f" {'developable' if topo['developable'] else 'NOT developable'}")
+    L.append("Summary: " + ", ".join(f"{k}={v}" for k, v in res["summary"].items()))
+    L.append("\nTopology (draw direction " + str(topo["draw_direction"]) + "):")
+    for line in topo["wall_tree"]:
+        L.append("  " + line)
+    if res["formed_regions"]:
+        L.append("\nFormed (double-curved) regions:")
+        for f in res["formed_regions"]:
+            L.append(f"  {f['id']:<4} area {f['area']}  depth {f['depth']}  min radius {f['min_radius']}"
+                     f"  normal spread {f['normal_spread_deg']}°  {f['surface_counts']}")
+    L.append("\nWalls (flat regions):")
+    for w in res["walls"]:
+        L.append(f"  {w['id']:<4} {w['role']:<7} size {w['size'][0]} x {w['size'][1]}  area {w['area']}"
+                 f"  normal {w['normal']}  bends {w['bends']}")
+    if res["bends"]:
+        L.append("\nBends (single-curved regions):")
+        for b in res["bends"]:
+            L.append(f"  {b['id']:<4} {b['type']:<5} {b['angle_deg']:>6}°  Ri {b['inner_radius']}"
+                     f"  (Ri/t {b['radius_to_thickness']})  length {b['length']}  connects {b['connects']}"
+                     f"  [{b['fitted_surface']}]")
+    if res["cutouts"]:
+        L.append("\nHoles / cutouts:")
+        for c in res["cutouts"]:
+            dims = f"Ø {c['diameter']}" if c["type"] == "round_hole" else f"{c['length']} x {c['width']}"
+            L.append(f"  {c['id']:<4} {c['type']:<11} {dims:<14} on {c['wall']:<4} at {c['center']}")
+    if res["extruded_holes"]:
+        L.append("\nExtruded holes:")
+        for x in res["extruded_holes"]:
+            L.append(f"  {x['id']}  ID {x['inner_diameter']}  OD {x['outer_diameter']}  height {x['overall_height']}")
+    if res["contour_features"]:
+        L.append("\nContour features:")
+        for c in res["contour_features"]:
+            L.append(f"  {c['id']:<4} {c['type']:<14} R {c['radius']}  arc {c['arc_deg']}°  on {c['walls']}")
+    if res["unclassified_features"]:
+        L.append("\nUnclassified regions:")
+        for u in res["unclassified_features"]:
+            L.append(f"  {u['id']}  {u['surface_counts']}  area {u['area']}  {u['hint']}")
+    L.append(f"\nBlank area estimate (volume / t): {topo['developed_area_estimate']} mm²")
+    L.append("  " + topo["blank_note"])
+    for w in res["warnings"]:
+        L.append(f"WARNING: {w}")
+    return "\n".join(L)
+
+
 def plot(rec, path, title=""):
     import matplotlib
     matplotlib.use("Agg")
@@ -94,7 +143,7 @@ def plot(rec, path, title=""):
     fig = plt.figure(figsize=(9, 7), dpi=150)
     ax = fig.add_subplot(111, projection="3d")
     ax.computed_zorder = False           # draw in insertion order: features on top
-    order = ["edge", "wall", "bend_outer", "bend_inner", "contour", "collar", "cutout", "unclassified", "unassigned"]
+    order = ["edge", "wall", "formed", "bend_outer", "bend_inner", "contour", "collar", "cutout", "unclassified", "unassigned"]
     allpts, used, centers = [], set(), {}
     for role in order:
         for f in (f for f in rec.faces if f.role == role):
@@ -138,7 +187,7 @@ def plot(rec, path, title=""):
                 bbox=dict(boxstyle="round,pad=0.15", fc="white", ec="none", alpha=0.75))
     labels = {"wall": "wall faces", "edge": "edge faces", "bend_inner": "bend (inner)",
               "bend_outer": "bend (outer)", "cutout": "holes / cutouts", "collar": "extruded hole",
-              "contour": "notch / corner round", "unclassified": "unclassified"}
+              "contour": "notch / corner round", "unclassified": "unclassified", "formed": "drawn (double-curved)"}
     ax.legend(handles=[Patch(color=ROLE_COLORS[k], label=v) for k, v in labels.items() if k in used],
               loc="upper left", fontsize=8, frameon=False)
     ax.set_title(title, fontsize=10)
@@ -154,6 +203,9 @@ def main(argv=None):
     ap.add_argument("-k", "--k-factor", type=float, default=0.44, help="K-factor for bend allowance (default 0.44)")
     ap.add_argument("--json", help="write results to this JSON file (or directory when several inputs)")
     ap.add_argument("--plot", help="write a feature-coloured PNG (file, or directory when several inputs)")
+    ap.add_argument("--mode", choices=["auto", "bent", "formed"], default="auto",
+                    help="bent = plane/cylinder rules only, formed = general analysis only, "
+                         "auto = bent rules, general analysis if they fail (default)")
     ap.add_argument("-q", "--quiet", action="store_true", help="no text report")
     args = ap.parse_args(argv)
 
@@ -162,7 +214,7 @@ def main(argv=None):
     for path in args.files:
         # OCC prints transfer chatter on stdout: silence it
         with open(os.devnull, "w") as dn, contextlib.redirect_stdout(dn):
-            res = recognize_step(path, args.thickness, args.k_factor)
+            res = recognize_step(path, args.thickness, args.k_factor, args.mode)
         stem = os.path.splitext(os.path.basename(path))[0]
         for r in res:
             rec = r.pop("_recognizer")

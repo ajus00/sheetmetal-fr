@@ -1,6 +1,6 @@
 # Feature Recognition of Sheet Metal Parts from STEP Files — Seminar: speaker notes
 
-46 slides. Part numbers follow the agenda.
+48 slides. Part numbers follow the agenda.
 
 ## 1. Feature recognition of sheet metal parts from STEP files
 
@@ -110,78 +110,86 @@ Two independent numbers that agree are the best test there is: the blank size co
 
 This slide is the difference between a demo and a tool. Every item here came from a real bug or a real file during development. Emphasise the tolerance rule: students will instinctively write if radius_outer - radius_inner == t, and it will fail on the first STEP file from another CAD system. The rotation test is a cheap and powerful idea they can reuse in any geometry project.
 
-## 28. Tools and code
+## 28. A stamped bracket breaks the plane/cylinder rules
+
+This happened during the development of the course tool: a real bracket from industry was rejected as "not sheet metal". It is the best teaching moment in the seminar. The rules were correct for the parts we designed them on, and silently wrong on the first real part from a different process. Ask the class which assumption broke. Answer: surface type. Stamped and drawn parts, and many CAD exports of ordinary parts, describe the skins as B-spline surfaces even where they are flat or cylindrical. The next slide shows a method that asks only geometric questions.
+
+## 29. Rays find the sheet, normals find the shape
+
+Walk through the four steps with the cup on the right. Step 1 replaces "find two parallel planes": a ray from a skin always leaves the material after t, whatever the surface. Step 3 is the key idea and needs one minute of geometry: collect the unit normals of a face as points on a sphere. A plane gives one point. A cylinder or cone gives points on a circle, so they lie in a plane and the smallest eigenvalue of their covariance is zero. A dome or a torus gives a patch of the sphere: the sheet was stretched, and a stretched region cannot be unfolded. That is why the tool reports a blank area, not a flat pattern, for drawn parts. As a check, the same general analysis, forced onto the press-brake samples, gives the same bends and holes as the original rules. Good project topic: name the drawn regions (emboss, bead, dimple, louver) from their shape.
+
+## 30. Tools and code
 
 About 40 minutes. We set up the environment, then read the four most important pieces of code. The goal is that every student leaves with a working installation and knows where each step of the pipeline lives in the code.
 
-## 29. Free, open-source and pip-installable
+## 31. Free, open-source and pip-installable
 
 OpenCASCADE is the open-source geometry kernel behind FreeCAD and many commercial tools. Commercial kernels such as Parasolid (SolidWorks, NX) and ACIS work the same way conceptually; what students learn here transfers. A native CAD API can tell you a feature was created as a sheet metal bend, but only for that CAD system's own files. Recognition from STEP works for any supplier's file, which is why it is used in quoting and manufacturing.
 
-## 30. Install once, check four things
+## 32. Install once, check four things
 
 Do this during the break, or better, send it out before the seminar. The most common problems: an unsupported Python version (cadquery-ocp needs 3.11 to 3.14), installing into the wrong environment (check with which python or where python), and corporate proxies blocking pip. If one student cannot install, pair them with a neighbour for the lab. Everything else in the seminar only needs these four packages.
 
-## 31. Read a STEP file and list its faces
+## 33. Read a STEP file and list its faces
 
 Type this live if you can. It is the hello world of CAD programming, and it works on any STEP file the students bring. The odd import of ShapeMap is an OCP naming detail: in C++ the class is TopTools_IndexedMapOfShape. Tip: the OpenCASCADE reference documentation is written for C++, but the names map one to one, so students can search for the C++ class name.
 
-## 32. Adjacency in one call, convexity in one line
+## 34. Adjacency in one call, convexity in one line
 
 MapShapesAndAncestors is the key call: for every edge of the solid it lists the faces that contain it, and in a closed solid that is always two faces. The second half is the convexity test from the surfaces slide in code. BRepGProp_Face returns the normal with the face orientation already applied, which is why we use it instead of the raw surface normal. u_mid and v_mid are the middle of the face's parameter range.
 
-## 33. Thickness in 16 lines
+## 35. Thickness in 16 lines
 
 Read it line by line with the class and map each line back to the rule on the thickness slide: opposite normals, behind, overlap, nearest, vote. A.samples are a few points inside face A, found with BRepClass_FaceClassifier in parameter space; inside(B, q) projects q into B's parameter space and asks the same classifier. The real code groups distances within 1 percent instead of rounding, which matters for inch parts and odd thicknesses. This simplified version gives the same partners and the same t on all seven sample parts.
 
-## 34. Bends: pair, group, measure, classify
+## 36. Bends: pair, group, measure, classify
 
 The coaxial test has two parts: the axis directions must be parallel (the absolute value of their dot product is 1), and the second axis point must lie on the first axis line (its distance from that line, the component perpendicular to the axis, is near zero). Union-find groups faces because one bend can consist of several inner and outer faces. The angle comes from the inner faces only; the sharp-bend rule, a lone convex cylinder of radius t between two walls, is a few extra lines in the real code. On the sample parts this snippet finds the same bends, hem and extruded hole as the full recognizer.
 
-## 35. How do we know it works? Parts with known answers
+## 37. How do we know it works? Parts with known answers
 
 Testing is the habit to take home. Most bugs in this project were found by a test part, not by reading code: the countersink split in two, the bend angle overestimated, the collar bore reported as a cutout, the block accepted as sheet metal. The negative test, a part that must not be recognised, is easy to forget and very valuable. After the seminar, students should test with real STEP files from their own CAD system, where the answer is known from the model tree.
 
-## 36. From a Python script to a web app
+## 38. From a Python script to a web app
 
 This slide is optional. It shows that once the rules are clear and tested, moving them to another platform is straightforward, because OpenCASCADE exists in many forms: C++, Python, WebAssembly. The JavaScript port is about 850 lines, one to one with the Python. A nice student project: add a feature to both versions and extend the cross-check.
 
-## 37. Hands-on lab
+## 39. Hands-on lab
 
 Students work in pairs. The first three exercises rebuild the core of the pipeline; the fourth is open-ended. Walk around: the most common blockers are environment problems and forgetting the face orientation.
 
-## 38. Fill in the TODOs in lab/lab.py, one exercise at a time
+## 40. Fill in the TODOs in lab/lab.py, one exercise at a time
 
 Students only write the recognition logic. Face characterisation (step 2) is given as load_faces, which returns face records with type, area, normal, axis, radius, convexity and sample points, so nobody gets stuck on OpenCASCADE details after exercise 1. Pair a stronger programmer with a stronger mechanical engineer. Checkpoints: after 15 minutes everyone should have exercise 1, after 35 minutes exercise 2.
 
-## 39. Read a STEP file and list its faces
+## 41. Read a STEP file and list its faces
 
 Answers: F5 and F12 are a coaxial pair with radii 2 and 4, so a bend with Ri = 2 and t = 2. F6, F7, F13 and F14 have radius 3.25: four holes of diameter 6.5. Thickness: the difference of the bend radii, 2 mm, which the big plane pairs will confirm in exercise 2. Students who finish early can print the outward normal of each plane, or try a STEP file from their own CAD system.
 
-## 40. Find the thickness and the walls
+## 42. Find the thickness and the walls
 
 Answer to the question: a sheet must be thin compared with its size. The recognizer rejects a part when t is more than 20 percent of its second-largest dimension (20 of 30 mm here), or when walls and bends cover less than 70 percent of the surface. Common mistakes: forgetting that d must be positive (the partner is behind the face), and comparing floats with ==. For the hemmed bracket, the two walls of the hem are only 2 mm apart, yet the nearest-partner rule still finds t: the face across the gap lies in front of a face, not behind it, so it is never a candidate.
 
-## 41. Find the bends and check the flat length
+## 43. Find the bends and check the flat length
 
 Answer: with K = 0.33 the bend allowance is π/2 · (2 + 0.33 · 2) = 4.178 mm, so the flat length drops to 94.178 mm. The mixed-features part has a sharp bend, which this exercise ignores; it is only a few more lines, a lone convex cylinder of radius t touching two walls. Typical bugs: taking the angle from all faces instead of the inner ones, and forgetting abs() in the coaxial test, since two axes can point in opposite directions.
 
-## 42. Add a rule of your own: pick one
+## 44. Add a rule of your own: pick one
 
 Option A is the most "mechanical engineering" one and connects recognition to real value: automatic manufacturability checks are a main industrial use of feature recognition. Guideline values differ between suppliers and materials, so tell students to treat 2.5 t + Ri as a parameter. To see a violation, move a hole closer to the bend in smfr/samples.py, for example on the L-bracket. Option B on a bent part is harder, because loop edges along the bends are not cut edges and bend lengths change when unfolded; leave that as a follow-up project.
 
-## 43. What goes wrong, and how to spot it
+## 45. What goes wrong, and how to spot it
 
 Each row is a real failure mode. The faceted STEP one surprises people: some STEP files are produced from scanned or mesh data and contain only small planar triangles, and no rule based on analytic surfaces can work on them. Ask the supplier for a native export. Have students say which of these they hit during the lab.
 
-## 44. Where feature recognition goes next
+## 46. Where feature recognition goes next
 
 Good thesis and project topics live here. Machine learning approaches learn feature labels directly from B-rep data, using the same face adjacency graph we built by hand as their input structure. They handle messy, real-world geometry better, but need labelled training data and give less exact parameters. A practical system often combines both: learning to propose, rules to measure. The industrial uses are all live businesses: online manufacturing platforms quote sheet metal parts within seconds of a STEP upload, using exactly this kind of recognition.
 
-## 45. Can you do these now?
+## 47. Can you do these now?
 
 Give students two minutes to tick the boxes honestly, then ask for a show of hands on the ones nobody ticked; revisit those slides briefly. This list doubles as an exam or assignment blueprint: each item can be turned into a question or a small task.
 
-## 46. To keep going
+## 48. To keep going
 
 Point students at the OpenCASCADE Modeling Data guide first: it explains the topology and geometry classes we used today. The 1988 paper by Joshi and Chang introduced the attributed adjacency graph and is still the starting point of most surveys. Han, Pratt and Regli's status report is a readable overview of rule-based approaches. UV-Net and BRepNet are the entry points to the machine learning literature.

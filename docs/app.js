@@ -10,6 +10,7 @@ const ROLE = {
   cutout: { color: "#4e79a7", label: "Holes & cutouts" },
   collar: { color: "#76b7b2", label: "Extruded hole" },
   contour: { color: "#59a14f", label: "Notch / corner round" },
+  formed: { color: "#b07aa1", label: "Drawn (double-curved) region" },
   unclassified: { color: "#e15759", label: "Unclassified region" },
 };
 const TYPE_LABEL = {
@@ -19,12 +20,12 @@ const TYPE_LABEL = {
   polygonal_cutout: "Polygonal cutout", irregular_cutout: "Irregular cutout", extruded_hole: "Extruded hole",
   round_notch: "Radius notch", corner_round: "Corner round", convex_round: "Convex round",
   chamfer_or_cone: "Chamfer / cone", offset: "Offset (Z-bend)", joggle: "Joggle", wall: "Wall",
-  unclassified: "Unclassified",
+  unclassified: "Unclassified", cutout: "Cutout", drawn_region: "Drawn region", formed_region: "Drawn region",
 };
 const SAMPLES = [
   ["flat_plate", "Flat plate"], ["l_bracket", "L-bracket"], ["u_channel", "U-channel"],
   ["z_bracket", "Z-bracket"], ["hemmed_bracket", "Hem + 45°"], ["mixed_features", "Sharp bend + collar"],
-  ["block", "Not sheet metal"],
+  ["drawn_cup", "Drawn cup (B-spline)"], ["block", "Not sheet metal"],
 ];
 const REPO_URL = document.querySelector('meta[name="repo"]')?.content ||
   (location.hostname.endsWith("github.io")
@@ -201,7 +202,8 @@ function buildItems(res) {
   const items = (arr) => arr.filter(Boolean);
   groups.push(["Bends", items(res.bends.map((b) => ({ id: b.id, color: ROLE.bend_inner.color, data: b,
     title: `${TYPE_LABEL[b.type]} ${fmt(b.angle_deg, 1)}°`,
-    detail: `Ri ${fmt(b.inner_radius)} · ${b.direction || "?"} · L ${fmt(b.length, 1)} · BA ${fmt(b.bend_allowance, 3)}` })))]);
+    detail: b.direction ? `Ri ${fmt(b.inner_radius)} · ${b.direction} · L ${fmt(b.length, 1)} · BA ${fmt(b.bend_allowance, 3)}`
+      : `Ri ${fmt(b.inner_radius)} · L ${fmt(b.length, 1)} · joins ${(b.connects || []).join(", ") || "–"}` })))]);
   const cut = (c) => {
     const d = {
       round_hole: () => `Ø${fmt(c.diameter)}`,
@@ -212,14 +214,18 @@ function buildItems(res) {
       rounded_rect_cutout: () => `${fmt(c.length)} × ${fmt(c.width)} · R${fmt(c.corner_radius)}`,
       polygonal_cutout: () => `${c.shape} · area ${fmt(c.opening_area, 1)}`,
       irregular_cutout: () => `area ${fmt(c.opening_area, 1)} · perimeter ${fmt(c.perimeter, 1)}`,
+      cutout: () => `${fmt(c.length)} × ${fmt(c.width)} · perimeter ${fmt(c.perimeter, 1)}`,
     }[c.type];
     return { id: c.id, color: ROLE.cutout.color, data: c, title: TYPE_LABEL[c.type] || c.type,
       detail: `${d ? d() : ""} · on ${c.wall}${c.through ? "" : " · blind"}` };
   };
   groups.push(["Holes & cutouts", res.cutouts.map(cut)]);
   groups.push(["Formed", [
+    ...(res.formed_regions || []).map((f) => ({ id: f.id, color: ROLE.formed.color, data: f,
+      title: f.role === "base" ? "Drawn region (base)" : "Drawn region",
+      detail: `area ${fmt(f.area, 0)} · depth ${fmt(f.depth, 1)} · min R ${fmt(f.min_radius, 1)}` })),
     ...res.extruded_holes.map((x) => ({ id: x.id, color: ROLE.collar.color, data: x, title: "Extruded hole",
-      detail: `ID ${fmt(x.inner_diameter)} · OD ${fmt(x.outer_diameter)} · h ${fmt(x.height_above_sheet)}` })),
+      detail: `ID ${fmt(x.inner_diameter)} · OD ${fmt(x.outer_diameter)} · h ${fmt(x.height_above_sheet ?? x.overall_height)}` })),
     ...(res.topology?.offsets || []).map((o, k) => ({ id: `O${k + 1}`, color: ROLE.bend_outer.color, data: o,
       title: TYPE_LABEL[o.type], detail: `offset ${fmt(o.offset_height_mid)} (mid-plane) · via ${o.middle_wall}`,
       ids: [...o.bends, o.middle_wall] })),
@@ -240,16 +246,20 @@ function renderResults(entry) {
   const v = $("verdict");
   v.className = "verdict " + (res.is_sheet_metal ? "ok" : "bad");
   v.innerHTML = res.is_sheet_metal
-    ? `✓ Sheet metal part · t = ${fmt(res.thickness, 3)} mm<span>${res.thickness_source === "user" ? "thickness set by you" : "thickness detected"} · ${res.face_count} faces · ${fmt(res.sheet_area_ratio * 100, 0)}% of the surface is sheet</span>`
+    ? `✓ Sheet metal part · t = ${fmt(res.thickness, 3)} mm<span>${res.thickness_source === "user" ? "thickness set by you" : "thickness detected"} · ${res.face_count} faces · ${fmt(res.sheet_area_ratio * 100, 0)}% of the surface is sheet` +
+      (res.analysis === "formed" ? `<br>${res.process} · ${res.topology.developable ? "developable (can be unfolded)" : "not developable: no exact flat pattern"} · general (formed-sheet) analysis` : "") + `</span>`
     : `✗ Not recognised as sheet metal<span>${res.reason || `thickness ${fmt(res.thickness)} is too large or the surface is not mostly parallel walls`}</span>`;
   const s = res.summary || {};
   const holes = ["round_hole", "countersunk_hole", "counterbored_hole"].reduce((a, k) => a + (s[k] || 0), 0);
-  const cuts = ["obround_slot", "rectangular_cutout", "rounded_rect_cutout", "polygonal_cutout", "irregular_cutout"].reduce((a, k) => a + (s[k] || 0), 0);
+  const cuts = ["obround_slot", "rectangular_cutout", "rounded_rect_cutout", "polygonal_cutout", "irregular_cutout", "cutout"].reduce((a, k) => a + (s[k] || 0), 0);
   const fb = res.topology?.flat_blank_estimate;
   const bb = res.bounding_box.size;
+  const formed = res.analysis === "formed";
   $("stats").innerHTML = [
-    [res.bends.length, "bends"], [res.walls.length, "walls"], [holes, "holes"], [cuts, "slots & cutouts"],
-    [fb ? `${fmt(fb.length, 1)}×${fmt(fb.width, 1)}` : fmt(res.topology?.developed_area_estimate, 0), fb ? "flat blank (mm)" : "developed area (mm²)"],
+    [res.bends.length, "bends"], [res.walls.length, "walls"], [holes, "holes"],
+    formed ? [(res.formed_regions || []).length, "drawn regions"] : [cuts, "slots & cutouts"],
+    formed ? [fmt(res.topology?.developed_area_estimate, 0), res.topology?.developable ? "developed area (mm²)" : "blank area est. (mm²)"]
+      : [fb ? `${fmt(fb.length, 1)}×${fmt(fb.width, 1)}` : fmt(res.topology?.developed_area_estimate, 0), fb ? "flat blank (mm)" : "developed area (mm²)"],
     [`${fmt(bb[0], 0)}×${fmt(bb[1], 0)}×${fmt(bb[2], 0)}`, "bounding box (mm)"],
   ].map(([b, l]) => `<div class="stat"><b>${b}</b><small>${l}</small></div>`).join("");
   $("tree").textContent = (res.topology?.wall_tree || []).join("\n");
@@ -268,7 +278,9 @@ function renderResults(entry) {
   }
   $("features").innerHTML = html.join("");
   document.querySelectorAll(".feat").forEach((el) => { el.onclick = () => select(el.dataset.id); });
-  $("warnings").innerHTML = (res.warnings || []).map((w) => `<li>${w}</li>`).join("");
+  const notes = [...(res.warnings || [])];
+  if (formed && res.topology?.blank_note) notes.push(res.topology.blank_note);
+  $("warnings").innerHTML = notes.map((w) => `<li>${w}</li>`).join("");
   selected = null;
   applySelection();
 }

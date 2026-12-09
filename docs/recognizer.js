@@ -6,6 +6,8 @@
 // a hash+IsSame shape index, point-in-triangulation tests, and
 // circle fitting for cone axes.
 
+import { FormedAnalysis } from "./formed.js";
+
 // ---------------------------------------------------------------- vectors
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
@@ -128,8 +130,9 @@ const P3 = (p) => [p.X(), p.Y(), p.Z()];
 
 // ---------------------------------------------------------------- recognizer
 export class SheetMetalRecognizer {
-  constructor(oc, solid, { thickness = null, kFactor = 0.44 } = {}) {
+  constructor(oc, solid, { thickness = null, kFactor = 0.44, mode = "auto" } = {}) {
     this.oc = oc;
+    this.mode = mode;
     this.solid = solid;
     this.k = kFactor;
     this.userT = thickness;
@@ -326,7 +329,39 @@ export class SheetMetalRecognizer {
   }
 
   // -- main -------------------------------------------------------------------------
+  // Bent-part rules first; if they do not explain the part (stamped or drawn
+  // sheet metal with free-form skins) use the general analysis (formed.js).
   run() {
+    let res = this.mode !== "formed" ? this.runBent() : null;
+    if (this.mode === "bent" || (res && res.is_sheet_metal)) {
+      if (res && !res.analysis) res.analysis = "bent";
+      return res;
+    }
+    this.warnings = [];
+    const formed = new FormedAnalysis(this).run();
+    if (!formed.is_sheet_metal && res) {
+      res = this.runBent();             // restore the face roles of the bent analysis
+      res.analysis = "bent";
+      res.formed_check = { skin_area_ratio: formed.skin_area_ratio ?? null, reason: formed.reason ?? null };
+      return res;
+    }
+    const out = { k_factor: this.k,
+      bounding_box: { min: rv(this.bbox[0]), max: rv(this.bbox[1]), size: rv(sub(this.bbox[1], this.bbox[0])) },
+      face_count: this.faces.length, ...formed };
+    for (const k of ["walls", "bends", "formed_regions", "extruded_holes", "cutouts", "contour_features", "unclassified_features"])
+      if (!out[k]) out[k] = [];
+    if (!out.topology) out.topology = {};
+    if (!out.summary) out.summary = {};
+    if (!out.warnings) out.warnings = [];
+    if (res && out.is_sheet_metal)
+      out.warnings = ["plane/cylinder rules did not explain this part; used the general (formed sheet) analysis", ...out.warnings];
+    return out;
+  }
+
+  runBent() {
+    for (const f of this.faces) { f.role = "unassigned"; f.feature = null; }
+    this.warnings = [];
+    this.t = null;
     const nearest = this.nearestPartners();
     const [t, tSrc] = this.detectThickness(nearest);
     const result = { thickness: rd(t, 4), thickness_source: tSrc, k_factor: this.k,

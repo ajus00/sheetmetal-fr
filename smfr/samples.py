@@ -15,10 +15,12 @@ from OCP.BRepAlgoAPI import BRepAlgoAPI_Cut, BRepAlgoAPI_Fuse
 from OCP.BRepBuilderAPI import (BRepBuilderAPI_MakeEdge, BRepBuilderAPI_MakeFace,
                                 BRepBuilderAPI_MakeWire, BRepBuilderAPI_Transform)
 from OCP.BRepFilletAPI import BRepFilletAPI_MakeFillet
+from OCP.BRepAlgoAPI import BRepAlgoAPI_Common
+from OCP.BRepBuilderAPI import BRepBuilderAPI_NurbsConvert
 from OCP.BRepPrimAPI import (BRepPrimAPI_MakeBox, BRepPrimAPI_MakeCone,
-                             BRepPrimAPI_MakeCylinder, BRepPrimAPI_MakePrism)
+                             BRepPrimAPI_MakeCylinder, BRepPrimAPI_MakePrism, BRepPrimAPI_MakeRevol)
 from OCP.GC import GC_MakeArcOfCircle, GC_MakeSegment
-from OCP.gp import gp_Ax2, gp_Ax3, gp_Dir, gp_Pnt, gp_Trsf, gp_Vec
+from OCP.gp import gp_Ax1, gp_Ax2, gp_Ax3, gp_Dir, gp_Pnt, gp_Trsf, gp_Vec
 from OCP.IFSelect import IFSelect_RetDone
 from OCP.ShapeUpgrade import ShapeUpgrade_UnifySameDomain
 from OCP.STEPControl import STEPControl_AsIs, STEPControl_Writer
@@ -46,9 +48,10 @@ class SheetPart:
     A positive bend angle turns left (towards +normal of the current flange).
     """
 
-    def __init__(self, segments, thickness, width):
+    def __init__(self, segments, thickness, width, revolve=False):
         self.t = thickness
         self.w = width
+        self.revolve = revolve
         self.flanges = []          # local frames of every flange
         self.shape = self._build(segments)
 
@@ -95,6 +98,10 @@ class SheetPart:
         for e in edges:
             mw.Add(e)
         face = BRepBuilderAPI_MakeFace(mw.Wire()).Face()
+        if self.revolve:            # turn the profile about the vertical line through its end
+            self.axis_x = float(p[0])
+            ax = gp_Ax1(gp_Pnt(self.axis_x, 0, 0), gp_Dir(0, 0, 1))
+            return BRepPrimAPI_MakeRevol(face, ax).Shape()
         return BRepPrimAPI_MakePrism(face, gp_Vec(0, self.w, 0)).Shape()
 
     # -- placement helpers -------------------------------------------------
@@ -266,9 +273,33 @@ def build_samples():
     out["mixed_features"] = (p.finish(), dict(thickness=1.2, sharp_bends=1, rounded_rect_cutouts=1,
                                               irregular_cutouts=1, extruded_holes=1))
 
-    # 7. Not sheet metal: a machined block
+    # 7. Drawn cup with a square flange, converted to NURBS: every face is a
+    #    B-spline, as in many CAD exports of stamped parts
+    out["drawn_cup"] = (drawn_cup(), dict(thickness=1.0, walls=2, formed_regions=1, round_holes=5,
+                                          developable=False))
+
+    # 8. Not sheet metal: a machined block
     out["block"] = (BRepPrimAPI_MakeBox(50, 30, 20).Shape(), dict(is_sheet_metal=False))
     return out
+
+
+def drawn_cup(t=1.0):
+    """Flange - die radius - conical wall - punch radius - bottom, revolved,
+    trimmed to a square flange, pierced (4 flange holes, 1 bottom hole) and
+    converted to B-spline surfaces."""
+    p = SheetPart([("flange", 22), ("bend", -60, 5.0), ("flange", 20), ("bend", 60, 6.0), ("flange", 18)],
+                  thickness=t, width=0, revolve=True)
+    cx = p.axis_x
+    half = cx - 8.0
+    box = BRepPrimAPI_MakeBox(gp_Pnt(cx - half, -half, -50), 2 * half, 2 * half, 100).Shape()
+    shape = BRepAlgoAPI_Common(p.shape, box).Shape()
+    a = cx - 15.0                # on the flange ring, clear of the trimmed edge
+    for x, y, d in [(cx - a, 0.0, 5.0), (cx + a, 0.0, 5.0), (cx, -a, 5.0), (cx, a, 5.0), (cx, 0.0, 10.0)]:
+        cyl = BRepPrimAPI_MakeCylinder(gp_Ax2(gp_Pnt(x, y, -60), gp_Dir(0, 0, 1)), d / 2, 120).Shape()
+        shape = BRepAlgoAPI_Cut(shape, cyl).Shape()
+    u = ShapeUpgrade_UnifySameDomain(shape, True, True, True)
+    u.Build()
+    return BRepBuilderAPI_NurbsConvert(u.Shape(), True).Shape()
 
 
 def main(outdir):

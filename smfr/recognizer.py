@@ -22,6 +22,10 @@ Pipeline (per solid)
 9. Topology: base wall = largest wall; breadth-first walk over bends gives
    bend direction (up/down relative to the base top side), hems, offsets,
    bend allowance/deduction (K-factor) and a developed (flat) estimate.
+
+If these plane/cylinder rules do not explain the part (stamped or drawn sheet
+metal, free-form skins), run() falls back to the general analysis in
+formed.py, which does not depend on surface types.
 """
 from __future__ import annotations
 
@@ -260,8 +264,9 @@ def edge_length(edge):
 # recognizer
 # ----------------------------------------------------------------------------
 class SheetMetalRecognizer:
-    def __init__(self, solid, thickness=None, k_factor=0.44):
+    def __init__(self, solid, thickness=None, k_factor=0.44, mode="auto"):
         self.solid = solid
+        self.mode = mode
         self.k = k_factor
         self.user_t = thickness
         self.fmap = TopTools_IndexedMapOfShape()
@@ -290,6 +295,12 @@ class SheetMetalRecognizer:
 
     def edge_faces(self, edge):
         return {self.fmap.FindIndex(f) for f in iter_list(self.emap.FindFromKey(edge))}
+
+    def vertex_index(self, v):
+        if not hasattr(self, "vmap"):
+            self.vmap = TopTools_IndexedMapOfShape()
+            TopExp.MapShapes_s(self.solid, TopAbs_VERTEX, self.vmap)
+        return self.vmap.FindIndex(v)
 
     # -- step 3: thickness ----------------------------------------------------
     def _point_on_plane_face(self, f, q):
@@ -337,6 +348,40 @@ class SheetMetalRecognizer:
 
     # -- main -----------------------------------------------------------------
     def run(self):
+        """Bent-part rules first; if they do not explain the part (stamped or
+        drawn sheet metal with free-form skins) use the general analysis."""
+        res = self._run_bent() if self.mode != "formed" else None
+        if self.mode == "bent" or (res is not None and res.get("is_sheet_metal")):
+            if res is not None:
+                res.setdefault("analysis", "bent")
+            return res
+        from .formed import FormedAnalysis
+        self.warnings = []
+        fa = FormedAnalysis(self)
+        formed = fa.run()
+        if not formed.get("is_sheet_metal") and res is not None:
+            res = self._run_bent()            # restore the face roles of the bent analysis
+            res["analysis"] = "bent"
+            res["formed_check"] = dict(skin_area_ratio=formed.get("skin_area_ratio"),
+                                       reason=formed.get("reason"))
+            return res
+        base = dict(k_factor=self.k, bounding_box=dict(min=rv(self.bbox[0]), max=rv(self.bbox[1]),
+                                                        size=rv(self.bbox[1] - self.bbox[0])),
+                    face_count=len(self.faces))
+        base.update(formed)
+        if res is not None and base.get("is_sheet_metal"):
+            base["warnings"] = ["plane/cylinder rules did not explain this part; "
+                                "used the general (formed sheet) analysis"] + base.get("warnings", [])
+        return base
+
+    def _contour_features_formed(self, region_of):
+        self.wall_of = region_of
+        return self._contour_features()
+
+    def _run_bent(self):
+        for f in self.faces:
+            f.role, f.feature = "unassigned", None
+        self.warnings = []
         nearest = self._nearest_partners()
         t, t_src = self._thickness(nearest)
         result = dict(thickness=r(t, 4), thickness_source=t_src, k_factor=self.k,
@@ -874,10 +919,10 @@ def solids_of(shape):
     return [TopoDS.Solid(s) for s in explore(shape, TopAbs_SOLID)]
 
 
-def recognize_shape(shape, thickness=None, k_factor=0.44):
+def recognize_shape(shape, thickness=None, k_factor=0.44, mode="auto"):
     out = []
     for k, solid in enumerate(solids_of(shape)):
-        rec = SheetMetalRecognizer(solid, thickness=thickness, k_factor=k_factor)
+        rec = SheetMetalRecognizer(solid, thickness=thickness, k_factor=k_factor, mode=mode)
         res = rec.run()
         res["solid"] = k + 1
         res["_recognizer"] = rec
@@ -885,8 +930,8 @@ def recognize_shape(shape, thickness=None, k_factor=0.44):
     return out
 
 
-def recognize_step(path, thickness=None, k_factor=0.44):
-    return recognize_shape(read_step(path), thickness, k_factor)
+def recognize_step(path, thickness=None, k_factor=0.44, mode="auto"):
+    return recognize_shape(read_step(path), thickness, k_factor, mode)
 
 
 def load_faces(path):

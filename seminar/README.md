@@ -4,7 +4,7 @@ Everything here works offline.
 
 | File | What it is |
 |---|---|
-| `Sheet_Metal_Feature_Recognition_Seminar.html` | The 46-slide deck in one file, with fonts and images inside. Open it in any browser. |
+| `Sheet_Metal_Feature_Recognition_Seminar.html` | The 48-slide deck in one file, with fonts and images inside. Open it in any browser. |
 | `Sheet_Metal_Feature_Recognition_Seminar.pdf` | The same slides as a PDF, one page per slide. |
 | `Speaker_Notes.md` | The speaker notes of every slide. |
 | `source/` | Slide sources (HTML + CSS), as used for the online version. |

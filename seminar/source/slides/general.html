@@ -1,0 +1,21 @@
+<section id="general">
+<div class="head">
+<p class="eyebrow">A RULE SET THAT IGNORES SURFACE TYPES</p>
+<h2>Rays find the sheet, normals find the shape</h2>
+</div>
+<div style="display:grid; grid-template-columns:1fr 720px; gap:56px; align-items:start;">
+<div class="col" style="gap:18px;">
+<div class="row" style="align-items:flex-start;"><div class="badge">1</div><p class="cb"><b class="ink">Skins and t.</b> From each face, cast a ray into the material. Faces whose rays leave it at one depth are the sheet's skins; that depth is <i>t</i>.</p></div>
+<div class="row" style="align-items:flex-start;"><div class="badge">2</div><p class="cb"><b class="ink">Two sides.</b> Touching skins share a side; a ray crosses to the other side. Colour the graph with 2 colours.</p></div>
+<div class="row" style="align-items:flex-start;"><div class="badge">3</div><p class="cb"><b class="ink">Gauss map.</b> Normals all equal → <b class="ink">flat</b>. On one plane → <b class="ink">bent</b>, developable. Spread over an area → <b class="ink">drawn</b>.</p></div>
+<div class="row" style="align-items:flex-start;"><div class="badge">4</div><p class="cb"><b class="ink">Regions and holes.</b> Merge neighbours of one class; fit a circle to bends. Every boundary loop except the outer one is a hole.</p></div>
+<p class="formula" style="font-size:24px;">bent ⇔ λ<sub>min</sub>(cov of normals) ≈ 0</p>
+</div>
+<div class="col" style="gap:14px;">
+<img class="shot" src="/_blob/ab039a8eedbed9e35e7f7ed6a39494d7" alt="Drawn cup sample in the web app: the drawn region F1 highlighted, with 2 walls, 5 round holes and the note that the part cannot be unfolded" style="width:720px; height:517px;">
+<p class="cap">Drawn cup sample, every face a B-spline: 2 walls, 1 drawn region (depth 23.3), 5 holes. Not developable, so only a blank <i>area</i> (volume / t).</p>
+</div>
+</div>
+<div class="foot"><p class="fl">Sheet metal feature recognition · Seminar</p><div class="pnum"></div></div>
+<aside>Walk through the four steps with the cup on the right. Step 1 replaces "find two parallel planes": a ray from a skin always leaves the material after t, whatever the surface. Step 3 is the key idea and needs one minute of geometry: collect the unit normals of a face as points on a sphere. A plane gives one point. A cylinder or cone gives points on a circle, so they lie in a plane and the smallest eigenvalue of their covariance is zero. A dome or a torus gives a patch of the sphere: the sheet was stretched, and a stretched region cannot be unfolded. That is why the tool reports a blank area, not a flat pattern, for drawn parts. As a check, the same general analysis, forced onto the press-brake samples, gives the same bends and holes as the original rules. Good project topic: name the drawn regions (emboss, bead, dimple, louver) from their shape.</aside>
+</section>

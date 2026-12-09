@@ -1,156 +1,241 @@
-# smfr — Sheet Metal Feature Recognition from STEP files
+# Sheet Metal Feature Recognition from STEP files
 
-**▶ Web app: [ajumenon.com/sheetmetal-fr](https://ajumenon.com/sheetmetal-fr/)** · **Slides: [seminar deck](https://ajumenon.com/sheetmetal-fr/seminar/)** · **About: [project page](https://ajumenon.com/feature-recognition/)**
+[![tests](https://github.com/ajus00/sheetmetal-fr/actions/workflows/tests.yml/badge.svg)](https://github.com/ajus00/sheetmetal-fr/actions/workflows/tests.yml)
+![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-3776ab)
+![OpenCASCADE](https://img.shields.io/badge/geometry-OpenCASCADE-2f5d84)
+![runs in the browser](https://img.shields.io/badge/web%20app-runs%20in%20your%20browser-c94f24)
 
-Drop in a STEP file and see its features in 3D.
-The file is processed entirely in your browser and is never uploaded.
+**[▶ Open the web app](https://ajumenon.com/sheetmetal-fr/)** · **[Seminar slides](https://ajumenon.com/sheetmetal-fr/seminar/)** · **[Project page](https://ajumenon.com/feature-recognition/)**
 
-![Web app screenshot](docs/screenshot.png)
+Give it a STEP file of a sheet metal part and it tells you what a sheet metal engineer would see: the
+**thickness**, the **walls**, every **bend and hem**, every **hole, slot and cutout**, any **drawn (stretched) regions**,
+and the **bend allowance and flat blank**. It handles both press-brake parts (flat walls, cylindrical bends) and
+**stamped or deep-drawn parts** whose surfaces are free-form B-splines.
 
-`smfr` reads a STEP (AP203/AP214/AP242) solid and recognises its sheet metal features
-by rule-based reasoning on the B-rep and its face adjacency graph.
-There are two implementations of the same algorithm:
+The web app runs entirely in your browser. The STEP file is never uploaded, so it is safe for confidential designs.
 
-| | where | geometry kernel |
-|---|---|---|
-| **Web app** | `docs/` (GitHub Pages), runs client-side in a Web Worker | OpenCASCADE → WebAssembly ([replicad-opencascadejs](https://github.com/sgenoud/replicad)) |
-| **Python CLI / library** | `smfr/`, batch processing, JSON + PNG output | OpenCASCADE via `cadquery-ocp` |
+![The web app with a press-brake U-channel: bends, cutouts and walls listed next to the 3D view](docs/screenshot.png)
 
-CI checks that the two give the same results on every sample part (`tests/web_crosscheck.mjs`).
+![The web app with a drawn cup made of B-spline surfaces: the drawn region in purple, flange and holes recognised, no exact flat pattern](docs/screenshot-drawn.jpg)
 
-## Web app
+---
 
-Open the page and drop a `.step`/`.stp` file, or pick one of the sample parts. You get:
+## Contents
 
-* a 3D view coloured by feature class: hover for details, click a face or list entry to highlight a feature;
-* thickness, a sheet metal yes/no verdict, the wall/bend tree, and every bend, hole, slot, cutout, notch and corner round with its dimensions;
-* bend allowance / deduction for a K-factor you choose, plus a flat-blank estimate;
-* JSON and CSV export.
+- [Why](#why)
+- [Quick start](#quick-start)
+- [What is recognised](#what-is-recognised)
+- [How it works](#how-it-works)
+- [Validation](#validation)
+- [Seminar and lab](#seminar-and-lab)
+- [Repository layout](#repository-layout)
+- [Known limitations](#known-limitations)
+- [Credits](#credits)
 
-To run it locally (any static file server works):
+## Why
+
+A STEP file describes a part as surfaces, edges and points. It never says *bend*, *hole* or *thickness*,
+yet that is what manufacturing needs: thickness picks the material and machine, bends set up the press brake,
+holes and cutouts become the laser program, and the flat blank drives nesting and cost. **Feature recognition**
+rebuilds that design intent from geometry alone. This project does it with explicit, readable rules, so every
+result can be traced back to the geometry that produced it.
+
+## Quick start
+
+### In the browser
+
+Open **[ajumenon.com/sheetmetal-fr](https://ajumenon.com/sheetmetal-fr/)**, drop a `.step` / `.stp` file, or pick a sample part.
+You get a 3D view coloured by feature class (click a face or list entry to highlight a feature), the feature list with
+dimensions, bend allowance for your K-factor, a flat-blank estimate, and JSON / CSV export.
+`?sample=z_bracket` in the URL opens a given sample.
+
+Offline, on your own computer:
 
 ```bash
-cd docs && python -m http.server 8000
+git clone https://github.com/ajus00/sheetmetal-fr.git
+cd sheetmetal-fr
+python run_webapp.py          # serves docs/ on http://localhost:8000 and opens the browser
 ```
 
-Then open http://localhost:8000. `?sample=z_bracket` opens a given sample.
+### Python command line
 
-## Python CLI
-
-### Install & run
+Needs Python 3.11 or newer.
 
 ```bash
-pip install cadquery-ocp numpy matplotlib pytest
-```
+pip install -r requirements.txt
 
-```bash
-python -m smfr part.step
-```
-
-```bash
+python -m smfr part.step                                   # summary in the terminal
 python -m smfr parts/*.step --json out/json --plot out/plots -k 0.40
+python -m smfr part.step --mode formed                     # force the general (formed-part) analysis
 ```
 
 | option | meaning |
 |---|---|
-| `-t/--thickness` | force the sheet thickness instead of detecting it |
-| `-k/--k-factor` | K-factor for bend allowance / flat estimates (default 0.44) |
-| `--json` | full machine-readable result (file, or directory for several inputs) |
+| `-t`, `--thickness` | use this sheet thickness instead of detecting it |
+| `-k`, `--k-factor` | K-factor for bend allowance and flat estimates (default 0.44) |
+| `--mode bent\|formed\|auto` | which analysis to run (default `auto`, see below) |
+| `--json` | full machine-readable result (a file, or a directory for several inputs) |
 | `--plot` | PNG with faces coloured by feature class and labelled with feature IDs |
 
-Python API:
+### Python library
 
 ```python
 from smfr.recognizer import recognize_step
+
 for solid in recognize_step("part.step"):
-    solid.pop("_recognizer")      # OCC objects, not serialisable
-    print(solid["summary"], solid["bends"])
+    solid.pop("_recognizer")          # OpenCASCADE objects, not serialisable
+    print(solid["analysis"], solid["summary"])
+    print(solid["bends"])
 ```
 
 ## What is recognised
 
 | class | features | parameters reported |
 |---|---|---|
-| Sheet | thickness, sheet-metal check | t, bounding box, share of the area that is sheet faces |
-| Walls | base + flanges | size, area, "top" normal, connected bends, parent |
-| Bends | bend, **hem** (≥170°), **sharp bend** (R = 0) | angle, inner/outer R, R/t, length, axis, up/down, BA, OSSB, BD |
-| Cutouts | round hole, **countersunk** / **counterbored** hole, obround slot, rectangular, rounded-rectangle, polygonal, irregular cutout | diameter(s), cone angle, length/width/direction, corner R, area, perimeter, centre, through/blind |
-| Formed | extruded hole (collar), offset / joggle (Z-bend pairs) | ID/OD, height; offset height |
+| Sheet | thickness, sheet-metal yes/no | *t*, bounding box, share of the surface that is sheet |
+| Walls | base and flanges | size, area, top normal, connected bends, parent |
+| Bends | bend, **hem** (≥ 170°), **sharp bend** (R = 0) | angle, inner/outer R, R/t, length, axis, up/down, BA, OSSB, BD |
+| Cutouts | round, **countersunk** and **counterbored** holes, obround slot, rectangular, rounded-rectangle, polygonal and irregular cutouts | diameter(s), cone angle, length × width, corner R, area, perimeter, centre |
+| Formed | extruded hole (collar), offset / joggle (Z-bend pair) | ID/OD, height; offset height |
+| Drawn | **drawn (double-curved) regions** on free-form skins | area, draw depth, minimum radius |
 | Contour | radius notch, corner round | radius, arc angle, location |
-| Other | unclassified regions (louvers, embosses, lances, non-uniform areas) | surface types, area, centre |
-| Flat | developed-area estimate, flat-blank length × width (single chain of parallel bends) | K-factor based |
+| Other | unclassified regions (louvers, embosses, lances, …) | surface types, area, centre |
+| Flat | developed area, flat-blank length × width; blank area for drawn parts | K-factor based; volume / *t* for drawn parts |
 
-## Method
+## How it works
 
-1. **Face analysis.** For each face: surface type, outward normal (orientation-aware), axis, radius,
-   convexity (normal vs. radial direction), angular coverage, axial extent, area and interior sample points.
-2. **Thickness.** For each planar face, find the nearest anti-parallel planar face that overlaps it when
-   projected along the normal (checked with a face classifier). The area-weighted mode of those distances is *t*.
-3. **Walls.** Planar face pairs at distance *t* are grouped with union-find. Other planar faces are edge faces.
-4. **Bends.** A bend is a coaxial pair of concave and convex cylinders whose radii differ by *t*. A pair that
-   covers 360° is an extruded hole. A lone convex cylinder of radius *t* between two walls is a sharp bend.
-5. **Cutouts.** Inner wires of wall faces, flood-filled through the non-sheet faces that bound them
-   (so a countersink's cone and cylinder become one feature), then classified by their bounding surfaces.
-6. **Contour.** Leftover concave cylinders become notches; leftover convex cylinders become corner rounds.
-7. **Topology.** Breadth-first walk from the largest wall over the bends. It gives each bend's direction
-   relative to the base "top" side, the feature tree, offsets/joggles and the flat estimates.
+There are two analyses. The first is fast and exact for press-brake parts. The second does not care how the
+surfaces are stored, so it also handles stamped and drawn parts and CAD exports that write everything as B-splines.
+In `auto` mode the first runs, and the second takes over when the first cannot explain the part.
 
-All checks are relative to the part size and *t*, so results do not depend on position or orientation
-(covered by a test).
+### 1. Press-brake parts: rules on planes and cylinders
+
+1. **Face analysis.** For every face: surface type, outward normal, axis, radius, concave or convex, angular coverage and area.
+2. **Thickness by voting.** Each planar face finds the nearest opposite plane that overlaps it, and votes for that distance with its area. The winner is *t*.
+3. **Walls.** Plane pairs exactly *t* apart are grouped (union-find). The largest wall is the base.
+4. **Bends.** A coaxial pair of concave and convex cylinders with radii *t* apart is a bend. Covering ≥ 170° makes it a hem, 360° an extruded hole. A lone convex cylinder of radius *t* is a sharp bend.
+5. **Cutouts.** Each inner loop of a wall is flood-filled through the faces around it (so a countersink's cone and cylinder become one feature) and classified by its surfaces.
+6. **Contour.** Leftover concave cylinders are notches, convex ones are corner rounds.
+7. **Topology.** A breadth-first walk from the base over the bends gives bend directions, offsets and joggles, and the flat blank.
+
+### 2. Stamped and drawn parts: general analysis on the mesh
+
+`smfr/formed.py` (in the browser: `docs/formed.js`) works on the face triangulation and never looks at the surface type.
+
+1. **Mesh** every face, with exact surface normals at every node.
+2. **Skins and thickness.** From each face, cast rays into the material. Faces whose rays leave it at the same depth are skins of the sheet, and that depth is *t*.
+3. **Two sides.** Neighbouring skins are on the same side; a ray crosses to the other. A 2-colouring splits them into side A and side B.
+4. **Curvature from the Gauss map.** Compare a face's node normals: all equal means **flat**, all in one plane means **single-curved** (a bend, developable), spread over an area means **double-curved** (the sheet was stretched or drawn).
+5. **Regions.** Neighbouring faces of one class merge into walls, bends (axis, radius and angle from a least-squares circle fit) and drawn regions (area, depth, minimum radius).
+6. **Holes.** The boundary of side A splits into closed loops. The longest is the outer contour; every other loop is a hole (round if a circle fits, otherwise a cutout with length × width).
+7. **Blank.** Drawn regions cannot be unfolded. The result says so and estimates the blank area as volume / *t*.
+
+Forced onto the press-brake samples, the general analysis finds the same bends and holes as the rules (tested). It also
+recognises the L-bracket after it is converted to B-spline surfaces, which the plane/cylinder rules cannot.
+
+### Bend maths
+
+```
+Bend allowance     BA   = θ · (Ri + K·t)
+Outside setback    OSSB = (Ri + t) · tan(θ/2)
+Bend deduction     BD   = 2·OSSB − BA
+Flat length        L    = Σ straight wall lengths + Σ BA
+```
+
+Example, U-channel: 30 + 80 + 30 + 2 · (π/2) · (3 + 0.44 · 1.5) = **151.498 mm**, which is what the tool reports.
+
+### Robustness
+
+All tolerances are relative to the part size and *t*, and no rule uses x, y or z directly, so moving or rotating
+a part does not change the result (a test rotates a part 37° about a skew axis).
+
+### Two implementations, one answer
+
+| | where | geometry kernel |
+|---|---|---|
+| **Python** | `smfr/` — reference, batch runs, JSON and PNG output | OpenCASCADE via [`cadquery-ocp`](https://github.com/CadQuery/OCP) |
+| **Browser** | `docs/` — static site, analysis in a Web Worker | OpenCASCADE compiled to WebAssembly ([replicad-opencascadejs](https://github.com/sgenoud/replicad)) |
+
+On every push, GitHub Actions runs the Python tests, checks the lab solution, and then checks that the browser
+recognizer gives the same results as Python on every sample part (`tests/web_crosscheck.mjs`).
 
 ## Validation
 
-`python -m smfr.samples samples` builds 7 synthetic parts with known features (plate with every cutout
-type, L-bracket, U-channel, Z-bracket with notch, 45°+hem bracket, sharp bend + collar + polygonal cutout,
-and a non-sheet block). `pytest tests` checks the recognised features and dimensions against that ground truth.
-Flat lengths match the textbook formula, e.g. U-channel 30+80+30 + 2·(π/2)(3+0.44·1.5) = 151.498.
-
-## Offline use
-
-* **Web app:** `python run_webapp.py` serves `docs/` on http://localhost:8000 and opens the browser. No internet needed.
-* **Seminar slides:** `seminar/` holds the deck as a single HTML file and as a PDF, plus speaker notes (see `seminar/README.md`).
-* **Python CLI and lab:** need only the packages in `requirements.txt`, installed once.
-
-## Seminar lab
-
-`lab/` holds a hands-on lab for teaching the method (four exercises, about 75 minutes):
-
+```bash
+python -m smfr.samples samples     # rebuild the sample parts
+python -m pytest -q tests          # 21 tests
 ```
+
+The sample parts are built in code from known dimensions, so the right answer is known exactly:
+
+| part | what it tests |
+|---|---|
+| `flat_plate` | every cutout type: holes, countersink, counterbore, slots, rectangle, corner rounds |
+| `l_bracket` | one bend with holes on both walls; flat length 94.524 mm |
+| `u_channel` | two bends to the same side, cutouts in the base |
+| `z_bracket` | up and down bends, offset, radius notch |
+| `hemmed_bracket` | a 45° bend followed by a 180° hem |
+| `mixed_features` | sharp bend, extruded hole, rounded rectangle, triangle |
+| `drawn_cup` | a deep-drawn cup with a square flange, exported as B-spline surfaces |
+| `block` | a solid block that must be rejected as not sheet metal |
+
+The general analysis has also been tried on one real stamped bracket (a SolidWorks export with 196 faces and
+B-spline skins). That part is not in this repository.
+
+## Seminar and lab
+
+The project is also teaching material: a 4½-hour seminar for BSc mechanical engineering students, from sheet metal
+fundamentals and the inside of a STEP file to the full pipeline, followed by a hands-on lab.
+
+- **Slides:** [online](https://ajumenon.com/sheetmetal-fr/seminar/) (→/← to move, N for notes, F for full screen), or `seminar/` as one offline HTML file and a [PDF](seminar/Sheet_Metal_Feature_Recognition_Seminar.pdf), with [speaker notes](seminar/Speaker_Notes.md).
+- **Lab (about 75 minutes):** students fill in the TODOs in `lab/lab.py` — list faces with OpenCASCADE, find thickness and walls, find bends and check the bend allowance, then write a rule of their own.
+
+```bash
 python lab/lab.py samples/l_bracket.step   # run your functions on one part
-python lab/check.py                        # check every exercise on all sample parts
-python lab/check.py --solution             # the same checks on lab/solution.py
+python lab/check.py                        # ✓ or ✗ for every exercise on every sample part
+python lab/check.py --solution             # the same checks on the reference solution
 ```
-
-Students fill in the TODOs in `lab/lab.py`: listing faces with OpenCASCADE (exercise 1), thickness and walls
-(exercise 2), bends and bend allowance (exercise 3), and a rule of their own (exercise 4).
-`check.py` compares their answers with the full recognizer.
-
-## Known limitations
-
-* Cutouts that cross a bend, and rectangular notches/bend reliefs on the outer contour, are not classified as features.
-  They show up as edge faces.
-* Louvers, embosses, lances, dimples and beads are only flagged as *unclassified regions* (their surfaces are listed).
-  Adding a rule per form type is the natural next step.
-* Bends must be cylindrical (true for virtually all CAD sheet metal exports). Conical and rolled bends are not handled.
-* The flat-blank length × width is only computed for a single chain of parallel bends. Otherwise use the developed area.
-* Only tested so far on the synthetic parts. Real exports from SolidWorks, Inventor, Creo etc. should be checked;
-  heavily split faces are handled by grouping, but tolerances may need tuning.
-
-## Author
-
-[Aju Sukumaran Menon](https://ajumenon.com), Jönköping University. Built as teaching material for a BSc seminar on sheet metal feature recognition.
 
 ## Repository layout
 
 ```
-docs/                  GitHub Pages site (index.html, app.js, worker.js, recognizer.js)
-docs/vendor/occt/      OpenCASCADE WebAssembly build (LGPL-2.1, see LICENSE there)
-docs/vendor/three/     three.js (MIT)
-docs/samples/          sample STEP files used by the site
-docs/seminar/          the seminar deck and PDF, as served on the site
-seminar/               seminar slides (offline HTML + PDF), speaker notes, sources
+smfr/                  Python package
+  recognizer.py          plane/cylinder rules for press-brake parts
+  formed.py              general analysis for stamped and drawn parts
+  cli.py                 command line (python -m smfr)
+  samples.py             builds the sample parts with known features
+docs/                  web app, served by GitHub Pages
+  app.js, worker.js      user interface and Web Worker
+  recognizer.js          browser port of recognizer.py
+  formed.js              browser port of formed.py
+  samples/               sample STEP files for the site
+  seminar/               the slides as served online
+  vendor/occt/           OpenCASCADE WebAssembly build (LGPL-2.1)
+  vendor/three/          three.js (MIT)
+seminar/               slides (offline HTML + PDF), speaker notes, slide sources and build scripts
 lab/                   seminar lab: starter with TODOs, checker, reference solution
-smfr/                  Python package: recognizer, CLI, sample-part generator
-samples/               sample STEP files (ground truth for the tests)
-tests/                 pytest suite + JS/Python cross-check
+samples/               sample STEP files, ground truth for the tests
+tests/                 pytest suite and the browser-vs-Python cross-check
+run_webapp.py          serves the web app offline
 ```
+
+## Known limitations
+
+- **Formed features are not named yet.** Louvers, embosses, lances, dimples and beads appear as unclassified or drawn regions.
+- **Edge cases on the outline.** Cutouts that cross a bend, and rectangular notches or bend reliefs on the outer contour, show up as edge faces.
+- **The general analysis gives less.** For free-form parts it reports walls, bends, drawn regions and holes, but not yet bend directions, offsets or a flat-blank length × width.
+- **Flat blanks are estimates.** Length × width is computed only for a single chain of parallel bends. For drawn parts, the blank area assumes constant thickness, while real drawing thins the sheet. Exact blanks for drawn parts need forming simulation.
+- **Few real parts so far.** Validated on synthetic parts and one real stamped bracket. Exports from SolidWorks, Inventor, Creo, CATIA or NX may need tolerances tuned. Real test parts are welcome.
+
+Results are geometric estimates. Check against your CAD system or forming simulation before production.
+
+## Credits
+
+Made by **[Aju Sukumaran Menon](https://ajumenon.com)**, PhD student in sheet metal tooling design at Jönköping University, Sweden.
+
+Built on [Open CASCADE Technology](https://dev.opencascade.org) (LGPL-2.1), [OCP](https://github.com/CadQuery/OCP),
+[replicad-opencascadejs](https://github.com/sgenoud/replicad), [three.js](https://threejs.org) (MIT), numpy, matplotlib and pytest.
+
+Further reading: Joshi & Chang (1988), *Graph-based heuristics for recognition of machined features from a 3D solid model*,
+Computer-Aided Design 20(2); Han, Pratt & Regli (2000), *Manufacturing feature recognition from solid models: a status report*,
+IEEE Trans. Robotics and Automation 16(6); Jayaraman et al. (2021) *UV-Net* and Lambourne et al. (2021) *BRepNet*, CVPR.
