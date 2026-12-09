@@ -1,0 +1,28 @@
+{
+  "v": 5,
+  "createdOnFiles": {"v": 1, "at": "2026-12-08T21:11:16Z"},
+  "lists": "css",
+  "format": {"v": 1, "shared": ["project/deck.css"]},
+  "title": "Feature Recognition of Sheet Metal Parts from STEP Files — Seminar",
+  "cover": "cover",
+  "order": ["cover", "outcomes", "agenda", "problem", "demo",
+            "div-fund", "anatomy", "bend-math", "fingerprint", "catalogue",
+            "div-brep", "step-file", "brep", "surfaces", "aag",
+            "div-pipe", "pipeline", "faces", "thickness", "walls", "bends", "bend-dir", "cutouts", "cutout-rules", "contour", "flat", "robust",
+            "div-tools", "toolchain", "setup", "code-read", "code-adj", "code-thick", "code-bend", "testing", "webapp",
+            "div-lab", "lab-plan", "ex1", "ex2", "ex3", "ex4", "pitfalls", "beyond", "checklist", "resources"],
+  "sections": {
+    "s1": {"description": "Why feature recognition matters and what you will be able to do by the end", "start": "cover"},
+    "s2": {"description": "Sheet metal fundamentals: the vocabulary, the bend maths and each feature's geometric fingerprint", "start": "div-fund"},
+    "s3": {"description": "STEP files and B-rep: what the computer actually receives", "start": "div-brep"},
+    "s4": {"description": "The recognition pipeline, step by step, from faces to a flat pattern", "start": "div-pipe"},
+    "s5": {"description": "Tools and code: building the recognizer with OpenCASCADE and Python, and testing it", "start": "div-tools"},
+    "s6": {"description": "Hands-on lab, common pitfalls, where to go next and a self-check", "start": "div-lab"}
+  },
+  "faces": {
+    "space-grotesk": {"family": "Space Grotesk", "href": "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&display=swap"},
+    "inter": {"family": "Inter", "href": "https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap"},
+    "jetbrains-mono": {"family": "JetBrains Mono", "href": "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap"}
+  },
+  "designSystems": []
+}

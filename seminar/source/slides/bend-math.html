@@ -1,0 +1,36 @@
+<section id="bend-math">
+<div class="head">
+<p class="eyebrow">BEND MATHS</p>
+<h2>From a bent part to a flat blank</h2>
+</div>
+<div class="split-l">
+<div class="col" style="gap:24px;">
+<div class="col" style="gap:10px;">
+<p class="cb"><b class="ink">Bend allowance</b>: neutral-axis length in the bend (θ in rad)</p>
+<p class="formula">BA = θ · (Ri + K·t)</p>
+</div>
+<div class="col" style="gap:10px;">
+<p class="cb"><b class="ink">Outside setback</b>: bend line to the virtual sharp corner</p>
+<p class="formula">OSSB = (Ri + t) · tan(θ/2)</p>
+</div>
+<div class="col" style="gap:10px;">
+<p class="cb"><b class="ink">Bend deduction</b>: subtract it from outside dimensions</p>
+<p class="formula">BD = 2·OSSB − BA</p>
+</div>
+<div class="col" style="gap:10px;">
+<p class="cb"><b class="ink">Flat length</b>: straight walls plus one BA per bend</p>
+<p class="formula">L = Σ wall lengths + Σ BA</p>
+</div>
+</div>
+<div class="card o-edge" style="gap:18px;">
+<p class="ct">Worked example: the L-bracket</p>
+<p class="cb">t = 2 mm, Ri = 2 mm, θ = 90°, K = 0.44. Straight walls 50 mm and 40 mm long.</p>
+<p class="cb mono ink">BA = π/2 · (2 + 0.44·2)<br>&nbsp;&nbsp;&nbsp;= 1.5708 · 2.88 = 4.524</p>
+<p class="cb mono ink">L&nbsp; = 50 + 40 + 4.524 = <b class="o">94.524 mm</b></p>
+<p class="cb">Check with the outside dimensions 54 and 44 mm: OSSB = 4, BD = 8 − 4.524 = 3.476, so 54 + 44 − 3.476 = 94.524 ✓</p>
+<p class="cap">The recognizer reports exactly 94.524 × 60 for l_bracket.step.</p>
+</div>
+</div>
+<div class="foot"><p class="fl">Sheet metal feature recognition · Seminar</p><div class="pnum"></div></div>
+<aside>Do the example on the board. Two ways to the same flat length: add straight lengths plus bend allowances, or subtract bend deductions from outside dimensions. Both must agree; that is a good self-check in the lab. The K-factor is not something the geometry can tell us: it comes from the material and the press brake tooling, so the recognizer takes it as an input, default 0.44. Ask: why can't we read K from the STEP file? Because the bent part looks the same whatever K is; K only matters for the flat state.</aside>
+</section>

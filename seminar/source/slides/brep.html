@@ -1,0 +1,35 @@
+<section id="brep">
+<div class="head">
+<p class="eyebrow">BOUNDARY REPRESENTATION</p>
+<h2>B-rep: topology plus geometry</h2>
+</div>
+<div style="display:grid; grid-template-columns:880px 1fr; gap:64px; align-items:start;">
+<div style="display:grid; grid-template-columns:280px 70px 530px; row-gap:16px; align-items:center;">
+<p class="cap">Topology</p><p></p><p class="cap">Geometry</p>
+<div style="background:#DDE8F6; border:2px solid #2F6DB5; border-radius:12px; height:64px; display:flex; align-items:center; justify-content:space-between; padding:0 22px;"><p style="font-size:26px; font-weight:600; color:#16202E;">Solid</p><p class="mono" style="font-size:24px; color:#2F6DB5;">1</p></div><p></p><p></p>
+<div style="background:#DDE8F6; border:2px solid #2F6DB5; border-radius:12px; height:64px; display:flex; align-items:center; justify-content:space-between; padding:0 22px;"><p style="font-size:26px; font-weight:600; color:#16202E;">Shell</p><p class="mono" style="font-size:24px; color:#2F6DB5;">1</p></div><p></p><p></p>
+<div style="background:#DDE8F6; border:2px solid #2F6DB5; border-radius:12px; height:64px; display:flex; align-items:center; justify-content:space-between; padding:0 22px;"><p style="font-size:26px; font-weight:600; color:#16202E;">Face</p><p class="mono" style="font-size:24px; color:#2F6DB5;">14</p></div>
+<div style="height:3px; background:#646B77; margin:0 10px;"></div>
+<div style="background:#F6E3CF; border:2px solid #E8892B; border-radius:12px; height:64px; display:flex; align-items:center; padding:0 22px;"><p style="font-size:24px; color:#16202E;"><b>Surface</b>: plane, cylinder, cone, B-spline</p></div>
+<div style="background:#DDE8F6; border:2px solid #2F6DB5; border-radius:12px; height:64px; display:flex; align-items:center; justify-content:space-between; padding:0 22px;"><p style="font-size:26px; font-weight:600; color:#16202E;">Wire (loop)</p><p class="mono" style="font-size:24px; color:#2F6DB5;">22</p></div><p></p><p></p>
+<div style="background:#DDE8F6; border:2px solid #2F6DB5; border-radius:12px; height:64px; display:flex; align-items:center; justify-content:space-between; padding:0 22px;"><p style="font-size:26px; font-weight:600; color:#16202E;">Edge</p><p class="mono" style="font-size:24px; color:#2F6DB5;">36</p></div>
+<div style="height:3px; background:#646B77; margin:0 10px;"></div>
+<div style="background:#F6E3CF; border:2px solid #E8892B; border-radius:12px; height:64px; display:flex; align-items:center; padding:0 22px;"><p style="font-size:24px; color:#16202E;"><b>Curve</b>: line, circle, ellipse, B-spline</p></div>
+<div style="background:#DDE8F6; border:2px solid #2F6DB5; border-radius:12px; height:64px; display:flex; align-items:center; justify-content:space-between; padding:0 22px;"><p style="font-size:26px; font-weight:600; color:#16202E;">Vertex</p><p class="mono" style="font-size:24px; color:#2F6DB5;">24</p></div>
+<div style="height:3px; background:#646B77; margin:0 10px;"></div>
+<div style="background:#F6E3CF; border:2px solid #E8892B; border-radius:12px; height:64px; display:flex; align-items:center; padding:0 22px;"><p style="font-size:24px; color:#16202E;"><b>Point</b>: (x, y, z)</p></div>
+<p class="cap" style="grid-column:1 / span 3;">Each level contains the one below. Counts are for l_bracket.step.</p>
+</div>
+<div class="card b-edge" style="gap:18px;">
+<p class="ct">What this gives the recognizer</p>
+<ul class="cl">
+<li><b class="ink">Exact geometry:</b> a plane's normal, a cylinder's axis and radius. No mesh, no approximation.</li>
+<li><b class="ink">Adjacency for free:</b> in a closed solid every edge is shared by exactly two faces.</li>
+<li><b class="ink">Holes for free:</b> a face has one outer wire plus one inner wire per hole in it.</li>
+<li><b class="ink">Orientation:</b> each face knows which side is material, so we can tell convex from concave.</li>
+</ul>
+</div>
+</div>
+<div class="foot"><p class="fl">Sheet metal feature recognition · Seminar</p><div class="pnum"></div></div>
+<aside>Separate the two ideas clearly. Topology is the connectivity graph, geometry is the maths attached to each node. Sanity check you can show: the Euler–Poincaré formula V − E + F − (L − F) = 2(S − G). For the L-bracket: 24 − 36 + 14 − (22 − 14) = −6 = 2(1 − 4), so genus 4: the four holes. This is a nice way to convince students the counts are consistent. The same structure exists in every CAD kernel; OpenCASCADE calls these TopoDS_Solid, TopoDS_Shell, TopoDS_Face, TopoDS_Wire, TopoDS_Edge and TopoDS_Vertex.</aside>
+</section>

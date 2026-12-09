@@ -1,0 +1,20 @@
+<section id="walls">
+<div class="head">
+<p class="eyebrow">STEP 4 · WALLS</p>
+<h2>Walls are face pairs exactly t apart</h2>
+</div>
+<div style="display:grid; grid-template-columns:1fr 458px; gap:64px; align-items:start;">
+<div class="col" style="gap:22px;">
+<div class="row" style="gap:20px; align-items:flex-start;"><p class="badge">a</p><p class="cb"><b class="ink">Keep the pairs at distance t.</b> Every face whose partner is t away (± 2 %) is a wall face. A pair at 80 mm is just two edges of the part.</p></div>
+<div class="row" style="gap:20px; align-items:flex-start;"><p class="badge">b</p><p class="cb"><b class="ink">Group pairs into walls with union-find.</b> One side of a wall can be split into several faces, for example by a slot that runs to the edge. Pairs that share a face end up in the same wall.</p></div>
+<div class="row" style="gap:20px; align-items:flex-start;"><p class="badge">c</p><p class="cb"><b class="ink">Every other plane is an edge face:</b> the thin strips around the outline and inside cutouts, cut through the thickness.</p></div>
+<div class="row" style="gap:20px; align-items:flex-start;"><p class="badge">d</p><p class="cb"><b class="ink">Number walls by area.</b> W1, the largest, becomes the base; it is the reference for up and down later.</p></div>
+<div class="card b-edge" style="padding:24px 32px; gap:10px;">
+<p class="cb"><b class="ink">Is it sheet metal at all?</b> Walls and bends must cover more than 70 % of the surface, and t must be small compared with the part. The 50 × 30 × 20 block in the samples fails this test.</p>
+</div>
+</div>
+<img class="shot" src="/_blob/3a79218d4416e92a6a959ed33f9f4502" alt="U-channel in the 3D viewer: a base wall with a rectangular cutout and a slot, and two side flanges each with a round hole" style="width:458px; height:600px;">
+</div>
+<div class="foot"><p class="fl">Sheet metal feature recognition · Seminar</p><div class="pnum"></div></div>
+<aside>Union-find (disjoint sets) is a five-line data structure every engineering student should know: each item points to a parent, find follows the pointers to the root, union links two roots. Here it merges face pairs into walls. On the U-channel the result is W1, the 100 × 80 base, and two 100 × 30 flanges W2 and W3. The tolerance on t is 2 percent, or five times the model's linear tolerance, whichever is larger: exact comparisons of floating-point numbers never work on CAD data.</aside>
+</section>

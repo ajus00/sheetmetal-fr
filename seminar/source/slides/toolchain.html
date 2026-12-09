@@ -1,0 +1,19 @@
+<section id="toolchain">
+<div class="head">
+<p class="eyebrow">TOOLCHAIN</p>
+<h2>Free, open-source and pip-installable</h2>
+</div>
+<table>
+<tr><th style="width:26%">Tool</th><th style="width:46%">What it does here</th><th style="width:28%">How to get it</th></tr>
+<tr class="hl"><td class="ink"><b>OpenCASCADE</b> (via OCP)</td><td>Reads STEP; B-rep topology; exact geometry; areas and normals</td><td class="mono">pip install cadquery-ocp</td></tr>
+<tr><td class="ink">Python 3.11+</td><td>The recognition rules, about 900 lines</td><td>python.org</td></tr>
+<tr><td class="ink">numpy</td><td>Vectors: dot products, norms, projections</td><td class="mono">pip install numpy</td></tr>
+<tr><td class="ink">matplotlib</td><td>Feature-coloured plots of a part (--plot)</td><td class="mono">pip install matplotlib</td></tr>
+<tr><td class="ink">pytest</td><td>Tests against parts with known answers</td><td class="mono">pip install pytest</td></tr>
+<tr><td class="ink">opencascade.js + three.js</td><td>The same recognizer and a 3D viewer in the browser</td><td>bundled in docs/</td></tr>
+<tr><td class="ink">GitHub Actions + Pages</td><td>Runs the tests on every push; hosts the web app</td><td>in the repository</td></tr>
+</table>
+<p class="cb"><b class="ink">Alternatives:</b> pythonocc-core (conda), the Python console in FreeCAD (also OpenCASCADE), or a commercial CAD API (SolidWorks, Inventor, NX) if you only need to work with native files.</p>
+<div class="foot"><p class="fl">Sheet metal feature recognition · Seminar</p><div class="pnum"></div></div>
+<aside>OpenCASCADE is the open-source geometry kernel behind FreeCAD and many commercial tools. Commercial kernels such as Parasolid (SolidWorks, NX) and ACIS work the same way conceptually; what students learn here transfers. A native CAD API can tell you a feature was created as a sheet metal bend, but only for that CAD system's own files. Recognition from STEP works for any supplier's file, which is why it is used in quoting and manufacturing.</aside>
+</section>

@@ -1,0 +1,51 @@
+<section id="aag">
+<div class="head">
+<p class="eyebrow">THE CENTRAL DATA STRUCTURE</p>
+<h2>The face adjacency graph</h2>
+</div>
+<div style="display:grid; grid-template-columns:900px 1fr; gap:64px; align-items:start;">
+<div style="position:relative; width:900px; height:560px;">
+<svg style="position:absolute; left:0; top:0" width="900" height="560" viewBox="0 0 900 560" aria-label="Face adjacency graph of the L-bracket: base top, bend inner and flange inner in a row; base bottom, bend outer and flange outer in a row below; hole walls linking top and bottom of each wall; edge faces linking to everything">
+<g fill="none" stroke="#16202E" stroke-width="3">
+<path d="M260 72 L340 72 M560 72 L640 72 M260 352 L340 352 M560 352 L640 352"/>
+<path d="M150 104 L150 180 M150 244 L150 320 M750 104 L750 180 M750 244 L750 320"/>
+</g>
+<g fill="none" stroke="#646B77" stroke-width="2" stroke-dasharray="8 6">
+<path d="M360 470 L180 384 M450 470 L450 384 M540 470 L720 384"/>
+</g>
+<g stroke-width="2">
+<rect x="40" y="40" width="220" height="64" rx="12" fill="#DDE8F6" stroke="#2F6DB5"/>
+<rect x="340" y="40" width="220" height="64" rx="12" fill="#F6E3CF" stroke="#E8892B"/>
+<rect x="640" y="40" width="220" height="64" rx="12" fill="#DDE8F6" stroke="#2F6DB5"/>
+<rect x="40" y="320" width="220" height="64" rx="12" fill="#DDE8F6" stroke="#2F6DB5"/>
+<rect x="340" y="320" width="220" height="64" rx="12" fill="#F6E3CF" stroke="#E8892B"/>
+<rect x="640" y="320" width="220" height="64" rx="12" fill="#DDE8F6" stroke="#2F6DB5"/>
+<rect x="40" y="180" width="220" height="64" rx="12" fill="#FDFCF9" stroke="#646B77"/>
+<rect x="640" y="180" width="220" height="64" rx="12" fill="#FDFCF9" stroke="#646B77"/>
+<rect x="300" y="470" width="300" height="64" rx="12" fill="#FDFCF9" stroke="#646B77"/>
+</g>
+</svg>
+<p style="position:absolute; left:40px; top:56px; width:220px; text-align:center; font-size:24px; color:#16202E;">Base top</p>
+<p style="position:absolute; left:340px; top:56px; width:220px; text-align:center; font-size:24px; color:#16202E;">Bend inner ◡</p>
+<p style="position:absolute; left:640px; top:56px; width:220px; text-align:center; font-size:24px; color:#16202E;">Flange inner</p>
+<p style="position:absolute; left:40px; top:336px; width:220px; text-align:center; font-size:24px; color:#16202E;">Base bottom</p>
+<p style="position:absolute; left:340px; top:336px; width:220px; text-align:center; font-size:24px; color:#16202E;">Bend outer ◠</p>
+<p style="position:absolute; left:640px; top:336px; width:220px; text-align:center; font-size:24px; color:#16202E;">Flange outer</p>
+<p style="position:absolute; left:40px; top:196px; width:220px; text-align:center; font-size:24px; color:#16202E;">Hole wall</p>
+<p style="position:absolute; left:640px; top:196px; width:220px; text-align:center; font-size:24px; color:#16202E;">Hole wall</p>
+<p style="position:absolute; left:300px; top:486px; width:300px; text-align:center; font-size:24px; color:#16202E;">Edge faces (around t)</p>
+<p style="position:absolute; left:262px; top:100px; width:80px; text-align:center; font-size:20px; color:#646B77;">tangent</p>
+<p style="position:absolute; left:562px; top:100px; width:80px; text-align:center; font-size:20px; color:#646B77;">tangent</p>
+<p style="position:absolute; left:262px; top:298px; width:80px; text-align:center; font-size:20px; color:#646B77;">tangent</p>
+<p style="position:absolute; left:562px; top:298px; width:80px; text-align:center; font-size:20px; color:#646B77;">tangent</p>
+</div>
+<div class="col" style="gap:20px;">
+<p class="cb"><b class="ink">Nodes are faces</b>, each with attributes: surface type, area, normal or axis and radius, concave or convex.</p>
+<p class="cb"><b class="ink">Links are shared edges.</b> In a closed solid every edge belongs to exactly two faces, so one pass over the edges builds the whole graph.</p>
+<p class="cb"><b class="ink">Recognition = finding patterns in this graph.</b> A bend is a concave and a convex cylinder bridging two walls. A hole is a cylinder bridging the top and bottom of one wall.</p>
+<p class="cap">Known as the attributed adjacency graph (Joshi &amp; Chang, 1988). Shown here for the L-bracket, with one hole per wall.</p>
+</div>
+</div>
+<div class="foot"><p class="fl">Sheet metal feature recognition · Seminar</p><div class="pnum"></div></div>
+<aside>Walk through the graph: the top surface of the sheet runs base top, bend inner, flange inner; the bottom surface runs base bottom, bend outer, flange outer. Bend faces meet walls tangentially, so there is no sharp edge to see, only a B-rep edge. Hole walls bridge the two sides of one wall. The thin edge faces all around the outline touch everything. In OpenCASCADE the graph comes from one call, TopExp.MapShapesAndAncestors(solid, EDGE, FACE, map), which we will see in the code part. Classic AAG work also labels each link convex or concave; for sheet metal the face attributes do most of the work.</aside>
+</section>

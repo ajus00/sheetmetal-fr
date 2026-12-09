@@ -103,6 +103,12 @@ type, L-bracket, U-channel, Z-bracket with notch, 45°+hem bracket, sharp bend +
 and a non-sheet block). `pytest tests` checks the recognised features and dimensions against that ground truth.
 Flat lengths match the textbook formula, e.g. U-channel 30+80+30 + 2·(π/2)(3+0.44·1.5) = 151.498.
 
+## Offline use
+
+* **Web app:** `python run_webapp.py` serves `docs/` on http://localhost:8000 and opens the browser. No internet needed.
+* **Seminar slides:** `seminar/` holds the deck as a single HTML file and as a PDF, plus speaker notes (see `seminar/README.md`).
+* **Python CLI and lab:** need only the packages in `requirements.txt`, installed once.
+
 ## Seminar lab
 
 `lab/` holds a hands-on lab for teaching the method (four exercises, about 75 minutes):
@@ -135,6 +141,7 @@ docs/                  GitHub Pages site (index.html, app.js, worker.js, recogni
 docs/vendor/occt/      OpenCASCADE WebAssembly build (LGPL-2.1, see LICENSE there)
 docs/vendor/three/     three.js (MIT)
 docs/samples/          sample STEP files used by the site
+seminar/               seminar slides (offline HTML + PDF), speaker notes, sources
 lab/                   seminar lab: starter with TODOs, checker, reference solution
 smfr/                  Python package: recognizer, CLI, sample-part generator
 samples/               sample STEP files (ground truth for the tests)

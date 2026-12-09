@@ -1,0 +1,21 @@
+<section id="catalogue">
+<div class="head">
+<p class="eyebrow">FEATURE CATALOGUE</p>
+<h2>What each feature looks like in the geometry</h2>
+</div>
+<table>
+<tr><th style="width:22%">Feature</th><th style="width:52%">Fingerprint in the B-rep</th><th style="width:26%">Parameters we extract</th></tr>
+<tr><td class="ink">Wall / flange</td><td>Two parallel planes, opposite normals, t apart</td><td>Size, area, normal</td></tr>
+<tr class="hl"><td class="ink">Bend</td><td>Concave + convex cylinder, same axis, R<sub>out</sub> − R<sub>in</sub> = t</td><td>Angle, Ri, length, up/down</td></tr>
+<tr><td class="ink">Sharp bend</td><td>One convex cylinder with R = t; the inside is an edge</td><td>Angle</td></tr>
+<tr><td class="ink">Hem</td><td>A bend whose cylinders cover 170° or more</td><td>Angle, Ri</td></tr>
+<tr><td class="ink">Round hole</td><td>Inner loop on a wall; one cylinder through t</td><td>Diameter</td></tr>
+<tr><td class="ink">Countersunk hole</td><td>Inner loop; cone + cylinder through t</td><td>Ø, countersink Ø, angle</td></tr>
+<tr><td class="ink">Obround slot</td><td>Inner loop; two half-cylinders + two planes</td><td>Length, width</td></tr>
+<tr><td class="ink">Rectangular cutout</td><td>Inner loop; four planes (rounded: + four quarter-cylinders)</td><td>Length, width, corner R</td></tr>
+<tr><td class="ink">Extruded hole</td><td>Coaxial cylinder pair covering 360°, ΔR = t</td><td>ID, OD, height</td></tr>
+<tr><td class="ink">Notch / corner round</td><td>Cylinder on the outer edge of a wall, through t</td><td>R, arc angle</td></tr>
+</table>
+<div class="foot"><p class="fl">Sheet metal feature recognition · Seminar</p><div class="pnum"></div></div>
+<aside>This table is the specification of the recognizer. Each row becomes a rule in part 4. Let students guess some rows before revealing. Note the pattern: walls and bends are found from pairs of faces (parallel planes, coaxial cylinders), holes and cutouts are found from inner loops of wall faces, and contour features from the outer loop. Anything that matches no row is reported as unclassified, possibly a formed feature such as a louver or an emboss.</aside>
+</section>

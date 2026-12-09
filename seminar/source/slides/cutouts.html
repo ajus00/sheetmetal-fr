@@ -1,0 +1,21 @@
+<section id="cutouts">
+<div class="head">
+<p class="eyebrow">STEP 6 · CUTOUTS</p>
+<h2>Every hole starts as an inner loop of a wall face</h2>
+</div>
+<div style="display:grid; grid-template-columns:1fr 800px; gap:56px; align-items:start;">
+<div class="col" style="gap:20px;">
+<div class="row" style="gap:20px; align-items:flex-start;"><p class="badge">1</p><p class="cb"><b class="ink">Find the loops.</b> On each wall face, every wire except the outer one bounds an opening.</p></div>
+<div class="row" style="gap:20px; align-items:flex-start;"><p class="badge">2</p><p class="cb"><b class="ink">Collect the faces around it:</b> the neighbours across the loop's edges.</p></div>
+<div class="row" style="gap:20px; align-items:flex-start;"><p class="badge">3</p><p class="cb"><b class="ink">Flood-fill</b> through neighbours that are not wall or bend faces. A countersink is a cylinder <i>and</i> a cone; both are found.</p></div>
+<div class="row" style="gap:20px; align-items:flex-start;"><p class="badge">4</p><p class="cb"><b class="ink">Merge</b> the top and bottom loop of the same hole: they share their faces.</p></div>
+<div class="row" style="gap:20px; align-items:flex-start;"><p class="badge">5</p><p class="cb"><b class="ink">Measure:</b> fill the smallest loop with a planar face to get opening area and centre, then classify.</p></div>
+</div>
+<div class="col" style="gap:12px;">
+<img class="shot" src="/_blob/d42125145f020db2b16cd6d5019482e0" alt="Flat plate in the 3D viewer with the countersunk hole C6 highlighted in blue" style="width:800px; height:447px;">
+<p class="cap">Flat plate: the countersunk hole C6, Ø5 with a Ø8 × 90° countersink, is selected.</p>
+</div>
+</div>
+<div class="foot"><p class="fl">Sheet metal feature recognition · Seminar</p><div class="pnum"></div></div>
+<aside>The B-rep gives us holes almost for free: a face with a hole in it has an extra wire. The flood fill was added after a real bug: the first version reported the countersink as two separate cutouts, one for the cylinder and one for the cone, because only the cylinder touches the top loop. Lesson for the students: build test parts for each feature and look at the output. Loops whose faces belong to an extruded hole are skipped here, since the collar was already reported in step 5.</aside>
+</section>

@@ -1,0 +1,30 @@
+<section id="flat">
+<div class="head">
+<p class="eyebrow">STEP 9 · FLAT PATTERN</p>
+<h2>From the wall tree to a flat blank</h2>
+</div>
+<div class="split-l">
+<div class="col" style="gap:22px;">
+<div class="col" style="gap:10px;">
+<p class="cb"><b class="ink">Flat blank</b>, when all bends are parallel and form a chain:</p>
+<p class="formula">L = Σ straight wall lengths + Σ BA</p>
+<p class="cb">Wall lengths are measured across the bend axis. The width is the longest wall extent along it.</p>
+</div>
+<div class="col" style="gap:10px;">
+<p class="cb"><b class="ink">Developed area</b>, for any bend layout:</p>
+<p class="formula">A = Σ wall areas + Σ θ·(Ri + K·t)·L<sub>bend</sub></p>
+<p class="cb">Holes are already missing from the wall areas, so A is the area of material actually cut.</p>
+</div>
+<p class="cap">Non-parallel bends, such as a box with four flanges, need a real unfolding: see "Beyond this seminar".</p>
+</div>
+<div class="card o-edge" style="gap:16px;">
+<p class="ct">Worked example: the U-channel</p>
+<p class="cb">t = 1.5, Ri = 3, two 90° bends, K = 0.44. Walls 30 + 80 + 30 mm.</p>
+<p class="cb mono ink">BA = π/2 · (3 + 0.44·1.5) = 5.749<br>L&nbsp; = 140 + 2 · 5.749 = <b class="o">151.498</b></p>
+<p class="cb">Blank 151.498 × 100 mm. Cutouts remove 1 017.8 mm², leaving 14 132.0 mm², exactly the developed area the recognizer reports ✓</p>
+<p class="cap">Z-bracket: 116.786 × 50 mm. Hemmed bracket: 116.833 × 40 mm.</p>
+</div>
+</div>
+<div class="foot"><p class="fl">Sheet metal feature recognition · Seminar</p><div class="pnum"></div></div>
+<aside>Two independent numbers that agree are the best test there is: the blank size computed from lengths and the developed area computed from face areas use different data, yet blank area minus cutouts equals the developed area to the square millimetre. Use this as an exercise check. The flat blank only handles a chain of parallel bends, which covers brackets, channels and Z-profiles. Real unfolding of arbitrary parts is what CAD sheet metal modules do, and it is a good topic for a project.</aside>
+</section>

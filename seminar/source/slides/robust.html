@@ -1,0 +1,36 @@
+<section id="robust">
+<div class="head">
+<p class="eyebrow">MAKING IT ROBUST</p>
+<h2>Rules that survive real CAD files</h2>
+</div>
+<div class="grid3">
+<div class="card o-edge">
+<p class="ct">Tolerances scale with the part</p>
+<p class="cb mono ink" style="font-size:22px;">lin_tol = max(1e-5·diag, 1e-4)<br>t_tol&nbsp;&nbsp; = max(0.02·t, 5·lin_tol)</p>
+<p class="cb">Never compare floating-point numbers with ==. A 2 mm sheet exported from another CAD system may be 1.99998 mm.</p>
+</div>
+<div class="card o-edge">
+<p class="ct">No x, y or z in any rule</p>
+<p class="cb">Rules use only normals, axes, distances and angles, so a rotated or moved part gives the same answer.</p>
+<p class="cb">A test rotates the U-channel by 37° about a skew axis and checks that the results are identical.</p>
+</div>
+<div class="card o-edge">
+<p class="ct">Faces come split</p>
+<p class="cb">CAD systems split cylinders at seams and faces at holes. So: union-find to group faces, a union of angle intervals for θ, and bend length from area.</p>
+</div>
+<div class="card b-edge">
+<p class="ct">Orientation</p>
+<p class="cb">Always use the outward normal of the face, not of the underlying surface. Otherwise convex and concave swap.</p>
+</div>
+<div class="card b-edge">
+<p class="ct">Units and solids</p>
+<p class="cb">OpenCASCADE converts the file's units to mm when reading. A file can hold several solids; each is recognised on its own.</p>
+</div>
+<div class="card b-edge">
+<p class="ct">An escape hatch</p>
+<p class="cb">If the vote for t is unclear, the user can give t. The K-factor is always an input, never guessed.</p>
+</div>
+</div>
+<div class="foot"><p class="fl">Sheet metal feature recognition · Seminar</p><div class="pnum"></div></div>
+<aside>This slide is the difference between a demo and a tool. Every item here came from a real bug or a real file during development. Emphasise the tolerance rule: students will instinctively write if radius_outer - radius_inner == t, and it will fail on the first STEP file from another CAD system. The rotation test is a cheap and powerful idea they can reuse in any geometry project.</aside>
+</section>

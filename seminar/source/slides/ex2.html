@@ -1,0 +1,35 @@
+<section id="ex2">
+<div class="head">
+<p class="eyebrow">EXERCISE 2 · 20 MINUTES</p>
+<h2>Find the thickness and the walls</h2>
+</div>
+<div class="split" style="grid-template-columns:1fr 620px;">
+<div class="col" style="gap:20px;">
+<p class="cb"><b class="ink">Task:</b> write <span class="mono ink">thickness(faces, inside)</span> and <span class="mono ink">walls(partners, t)</span>. Faces now come from <span class="mono ink">load_faces(path)</span>.</p>
+<ul class="cl">
+<li>Each face record has <span class="mono ink">idx, kind, area, normal, origin, samples</span>.</li>
+<li><span class="mono ink">inside(B, point)</span> tells whether a point lies on plane face B.</li>
+<li>Follow the slide "Thickness in 16 lines".</li>
+<li>Walls: <span class="mono ink">uf = UnionFind()</span>, <span class="mono ink">uf.union(i, j)</span> for every pair at distance t, then <span class="mono ink">uf.groups(ids)</span>.</li>
+</ul>
+<div class="card o-edge" style="gap:10px; padding:24px 32px;">
+<p class="ct">Think about it</p>
+<p class="cb">The 50 × 30 × 20 block also gives a "thickness": 20 mm. Which rule rejects it?</p>
+</div>
+</div>
+<div class="col" style="gap:12px;">
+<p class="cap">Expected</p>
+<table>
+<tr><th>Part</th><th style="text-align:right">t (mm)</th><th style="text-align:right">Walls</th></tr>
+<tr><td class="ink">flat_plate</td><td style="text-align:right">2.0</td><td style="text-align:right">1</td></tr>
+<tr><td class="ink">l_bracket</td><td style="text-align:right">2.0</td><td style="text-align:right">2</td></tr>
+<tr><td class="ink">u_channel</td><td style="text-align:right">1.5</td><td style="text-align:right">3</td></tr>
+<tr><td class="ink">z_bracket</td><td style="text-align:right">1.5</td><td style="text-align:right">3</td></tr>
+<tr><td class="ink">hemmed_bracket</td><td style="text-align:right">1.0</td><td style="text-align:right">3</td></tr>
+<tr><td class="ink">mixed_features</td><td style="text-align:right">1.2</td><td style="text-align:right">2</td></tr>
+</table>
+</div>
+</div>
+<div class="foot"><p class="fl">Sheet metal feature recognition · Seminar</p><div class="pnum"></div></div>
+<aside>Answer to the question: a sheet must be thin compared with its size. The recognizer rejects a part when t is more than 20 percent of its second-largest dimension (20 of 30 mm here), or when walls and bends cover less than 70 percent of the surface. Common mistakes: forgetting that d must be positive (the partner is behind the face), and comparing floats with ==. For the hemmed bracket, the two walls of the hem are only 2 mm apart, yet the nearest-partner rule still finds t: the face across the gap lies in front of a face, not behind it, so it is never a candidate.</aside>
+</section>

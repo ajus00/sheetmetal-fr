@@ -1,0 +1,19 @@
+<section id="pitfalls">
+<div class="head">
+<p class="eyebrow">COMMON PITFALLS</p>
+<h2>What goes wrong, and how to spot it</h2>
+</div>
+<table>
+<tr><th style="width:32%">Symptom</th><th style="width:34%">Cause</th><th style="width:34%">Fix</th></tr>
+<tr><td class="ink">Concave and convex mixed up; bends missed</td><td>Surface normal used instead of the face's outward normal</td><td>Use the oriented normal (BRepGProp_Face)</td></tr>
+<tr><td class="ink">Works on your parts, fails on a supplier's</td><td>Exact comparisons: 1.99998 ≠ 2</td><td>Tolerances relative to t and part size</td></tr>
+<tr><td class="ink">One hole reported as two features</td><td>CAD split a feature into several faces</td><td>Group faces: union-find, flood fill</td></tr>
+<tr><td class="ink">Bend angle 180° instead of 90°</td><td>Angles of split faces added up</td><td>Union of angle intervals</td></tr>
+<tr><td class="ink">Hundreds of tiny planes, no cylinders</td><td>Faceted STEP, converted from a mesh (STL)</td><td>Ask for a native STEP export</td></tr>
+<tr><td class="ink">No solid at all, or many</td><td>Surface model or an assembly</td><td>Check the solid count; one part at a time</td></tr>
+<tr><td class="ink">Dimensions 25.4 times off</td><td>Inch file read as millimetres by your own code</td><td>Let the STEP reader convert units</td></tr>
+<tr class="hl"><td class="ink">A cast or machined part "recognised"</td><td>No check that it is sheet metal at all</td><td>Reject: t vs part size, area coverage</td></tr>
+</table>
+<div class="foot"><p class="fl">Sheet metal feature recognition · Seminar</p><div class="pnum"></div></div>
+<aside>Each row is a real failure mode. The faceted STEP one surprises people: some STEP files are produced from scanned or mesh data and contain only small planar triangles, and no rule based on analytic surfaces can work on them. Ask the supplier for a native export. Have students say which of these they hit during the lab.</aside>
+</section>

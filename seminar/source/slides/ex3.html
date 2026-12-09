@@ -1,0 +1,35 @@
+<section id="ex3">
+<div class="head">
+<p class="eyebrow">EXERCISE 3 · 20 MINUTES</p>
+<h2>Find the bends and check the flat length</h2>
+</div>
+<div class="split" style="grid-template-columns:1fr 680px;">
+<div class="col" style="gap:20px;">
+<p class="cb"><b class="ink">Task:</b> write <span class="mono ink">coaxial(a, b)</span> and <span class="mono ink">bends(faces, t, k)</span>. Return one dict per bend: kind, angle, ri, ba.</p>
+<ul class="cl">
+<li>Cylinder records add <span class="mono ink">axis, origin, radius, concave, axial</span>.</li>
+<li>Follow the slide "Bends: pair, group, measure, classify".</li>
+<li>Given: <span class="mono ink">overlap(a, b)</span> and <span class="mono ink">angular_coverage(faces, axis, origin)</span>.</li>
+</ul>
+<div class="card o-edge" style="gap:10px; padding:24px 32px;">
+<p class="ct">Check by hand</p>
+<p class="cb">Compute the L-bracket's flat length with the formula from part 2, then with your code: 50 + 40 + BA. Then set K = 0.33: what is BA now?</p>
+</div>
+</div>
+<div class="col" style="gap:12px;">
+<p class="cap">Expected</p>
+<table>
+<tr><th>Part</th><th>Bends</th><th style="text-align:right">BA</th></tr>
+<tr><td class="ink">l_bracket</td><td>90°, Ri 2</td><td style="text-align:right">4.524</td></tr>
+<tr><td class="ink">u_channel</td><td>2 × 90°, Ri 3</td><td style="text-align:right">5.749</td></tr>
+<tr><td class="ink">z_bracket</td><td>2 × 90°, Ri 1.5</td><td style="text-align:right">3.393</td></tr>
+<tr><td class="ink">hemmed_bracket</td><td>45°, Ri 2.5</td><td style="text-align:right">2.309</td></tr>
+<tr><td></td><td>hem 180°, Ri 1</td><td style="text-align:right">4.524</td></tr>
+<tr><td class="ink">mixed_features</td><td>1 extruded hole</td><td style="text-align:right">–</td></tr>
+</table>
+<p class="cb"><b class="ink">Flat length</b> · L-bracket 94.524 · U-channel 151.498</p>
+</div>
+</div>
+<div class="foot"><p class="fl">Sheet metal feature recognition · Seminar</p><div class="pnum"></div></div>
+<aside>Answer: with K = 0.33 the bend allowance is π/2 · (2 + 0.33 · 2) = 4.178 mm, so the flat length drops to 94.178 mm. The mixed-features part has a sharp bend, which this exercise ignores; it is only a few more lines, a lone convex cylinder of radius t touching two walls. Typical bugs: taking the angle from all faces instead of the inner ones, and forgetting abs() in the coaxial test, since two axes can point in opposite directions.</aside>
+</section>

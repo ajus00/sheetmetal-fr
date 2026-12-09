@@ -1,0 +1,21 @@
+<section id="faces">
+<div class="head">
+<p class="eyebrow">STEPS 1–2 · INDEX AND CHARACTERISE</p>
+<h2>Turn every face into a row of numbers</h2>
+</div>
+<table>
+<tr><th style="width:8%">Face</th><th style="width:12%">Type</th><th style="width:12%; text-align:right">Area mm²</th><th style="width:20%; padding-left:32px">Normal n or axis a</th><th style="width:8%; text-align:right">R</th><th style="width:12%; padding-left:32px">Concave</th><th style="width:28%">Role, found later</th></tr>
+<tr><td class="ink">F1</td><td>plane</td><td style="text-align:right">2933.6</td><td style="padding-left:32px" class="mono">n (0, 0, 1)</td><td style="text-align:right">–</td><td style="padding-left:32px">–</td><td>wall W1, top side</td></tr>
+<tr><td class="ink">F8</td><td>plane</td><td style="text-align:right">2933.6</td><td style="padding-left:32px" class="mono">n (0, 0, −1)</td><td style="text-align:right">–</td><td style="padding-left:32px">–</td><td>wall W1, bottom side</td></tr>
+<tr><td class="ink">F9</td><td>plane</td><td style="text-align:right">2333.6</td><td style="padding-left:32px" class="mono">n (−1, 0, 0)</td><td style="text-align:right">–</td><td style="padding-left:32px">–</td><td>wall W2</td></tr>
+<tr><td class="ink">F11</td><td>plane</td><td style="text-align:right">2333.6</td><td style="padding-left:32px" class="mono">n (1, 0, 0)</td><td style="text-align:right">–</td><td style="padding-left:32px">–</td><td>wall W2</td></tr>
+<tr class="hl"><td class="ink">F5</td><td>cylinder</td><td style="text-align:right">188.5</td><td style="padding-left:32px" class="mono">a (0, 1, 0)</td><td style="text-align:right">2.0</td><td style="padding-left:32px">yes</td><td>bend B1, inner</td></tr>
+<tr class="hl"><td class="ink">F12</td><td>cylinder</td><td style="text-align:right">377.0</td><td style="padding-left:32px" class="mono">a (0, 1, 0)</td><td style="text-align:right">4.0</td><td style="padding-left:32px">no</td><td>bend B1, outer</td></tr>
+<tr><td class="ink">F6</td><td>cylinder</td><td style="text-align:right">40.8</td><td style="padding-left:32px" class="mono">a (0, 0, 1)</td><td style="text-align:right">3.25</td><td style="padding-left:32px">yes</td><td>hole C1</td></tr>
+<tr><td class="ink">F2</td><td>plane</td><td style="text-align:right">120.0</td><td style="padding-left:32px" class="mono">n (−1, 0, 0)</td><td style="text-align:right">–</td><td style="padding-left:32px">–</td><td>edge face (free end)</td></tr>
+<tr><td class="ink">F3</td><td>plane</td><td style="text-align:right">189.4</td><td style="padding-left:32px" class="mono">n (0, −1, 0)</td><td style="text-align:right">–</td><td style="padding-left:32px">–</td><td>edge face (side)</td></tr>
+</table>
+<p class="cap">9 of the 14 faces of l_bracket.step. Check: F12 is a quarter cylinder, π/2 · 4 · 60 = 377.0 mm². Its radius minus F5's radius is 2 = t.</p>
+<div class="foot"><p class="fl">Sheet metal feature recognition · Seminar</p><div class="pnum"></div></div>
+<aside>This table is literally what the code builds in step 2: a FaceInfo record per face. Ask the class to label the faces before revealing the last column: two big planes with opposite normals and equal area, those are a wall; two cylinders on the same axis with radii 2 and 4, that is a bend; a small concave cylinder, a hole. The students are now doing feature recognition by hand, which is exactly what the code automates.</aside>
+</section>

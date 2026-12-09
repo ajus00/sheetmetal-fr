@@ -1,0 +1,24 @@
+<section id="bend-dir">
+<div class="head">
+<p class="eyebrow">STEP 9 · TOPOLOGY</p>
+<h2>Up or down? Walk the part from the base</h2>
+</div>
+<div style="display:grid; grid-template-columns:1fr 800px; gap:56px; align-items:start;">
+<div class="col" style="gap:20px;">
+<ol class="cl">
+<li>Pick one side of the base W1 and call it <b class="ink">top</b>.</li>
+<li>Breadth-first search: wall → bend → next wall.</li>
+<li>If the bend's <b class="ink">inner</b> cylinder touches the top side, it bends <b class="ink">up</b>; otherwise <b class="ink">down</b>.</li>
+<li>Carry "top" over to the next wall and continue.</li>
+<li>Two opposite bends with parallel outer walls make an <b class="ink">offset</b> (h &gt; 5t) or a <b class="ink">joggle</b>.</li>
+</ol>
+<div class="code">W1 (base)<br>&nbsp;&nbsp;└─ B1 (bend, 90°, R1.5, <span class="kw">up</span>) → W3<br>&nbsp;&nbsp;&nbsp;&nbsp;└─ B2 (bend, 90°, R1.5, <span class="kw">down</span>) → W2<br><span class="cm">Offset: middle wall W3, h = 34.5</span></div>
+</div>
+<div class="col" style="gap:12px;">
+<img class="shot" src="/_blob/8b7aebcb69cd84d6d284203303bf9d71" alt="Z-bracket in the 3D viewer with the offset highlighted: the middle wall and both bends in blue" style="width:800px; height:446px;">
+<p class="cap">Z-bracket: the offset O1 (middle wall plus both bends) is selected.</p>
+</div>
+</div>
+<div class="foot"><p class="fl">Sheet metal feature recognition · Seminar</p><div class="pnum"></div></div>
+<aside>This step turns a set of features into a structure, the wall tree, which is what a press brake operator needs: the bend sequence and the direction of each bend. The trick is that up and down are only meaningful relative to a chosen reference side, so we fix one side of the base and propagate it through the tree. The offset height 34.5 mm is measured between the mid-planes of the two outer walls. This step also prepares the flat pattern, which we compute at the end of part 4.</aside>
+</section>

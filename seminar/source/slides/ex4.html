@@ -1,0 +1,32 @@
+<section id="ex4">
+<div class="head">
+<p class="eyebrow">EXERCISE 4 · CHALLENGE · 20 MINUTES</p>
+<h2>Add a rule of your own: pick one</h2>
+</div>
+<div class="grid3">
+<div class="card o-edge">
+<p class="cnum">A</p>
+<p class="ct">Hole too close to a bend</p>
+<p class="cb">A design-for-manufacturing check. A common shop guideline: the hole edge must be at least 2.5·t + Ri from the bend, or the hole distorts.</p>
+<p class="cb"><b class="ink">Hint:</b> take the vector from the bend axis point to the hole centre; remove its parts along the axis and along the wall normal; subtract the hole radius.</p>
+<p class="cb"><b class="ink">Expect:</b> L-bracket 21.75 mm against a limit of 7.0: OK.</p>
+</div>
+<div class="card o-edge">
+<p class="cnum">B</p>
+<p class="ct">Laser cutting time</p>
+<p class="cb">For a flat part, add up the length of every loop on one side: the outline plus all openings. Divide by the cutting speed.</p>
+<p class="cb"><b class="ink">Hint:</b> <span class="mono ink">BRepGProp.LinearProperties_s(wire, props)</span> gives a wire's length.</p>
+<p class="cb"><b class="ink">Expect:</b> flat_plate about 650 mm on the countersunk side.</p>
+</div>
+<div class="card b-edge">
+<p class="cnum">C</p>
+<p class="ct">A new cutout type</p>
+<p class="cb">Teach the classifier a D-shaped hole (one cylinder and one plane) or a keyhole.</p>
+<p class="cb"><b class="ink">Hint:</b> add a case to <span class="mono ink">_classify_cutout</span> and build a test part in smfr/samples.py or your CAD system.</p>
+<p class="cb"><b class="ink">Expect:</b> your part, your answer: write the test first.</p>
+</div>
+</div>
+<p class="cap">Option A and B use the full recognizer's output: <span class="mono">recognize_step(path)[0]</span> gives cutouts with centre, diameter, normal and wall, and bends with axis point, axis direction and the walls they connect.</p>
+<div class="foot"><p class="fl">Sheet metal feature recognition · Seminar</p><div class="pnum"></div></div>
+<aside>Option A is the most "mechanical engineering" one and connects recognition to real value: automatic manufacturability checks are a main industrial use of feature recognition. Guideline values differ between suppliers and materials, so tell students to treat 2.5 t + Ri as a parameter. To see a violation, move a hole closer to the bend in smfr/samples.py, for example on the L-bracket. Option B on a bent part is harder, because loop edges along the bends are not cut edges and bend lengths change when unfolded; leave that as a follow-up project.</aside>
+</section>

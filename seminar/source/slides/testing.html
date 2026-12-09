@@ -1,0 +1,34 @@
+<section id="testing">
+<div class="head">
+<p class="eyebrow">TESTING</p>
+<h2>How do we know it works? Parts with known answers</h2>
+</div>
+<div style="display:grid; grid-template-columns:900px 1fr; gap:56px; align-items:start;">
+<table>
+<tr><th style="width:30%">Test part</th><th>What it exercises</th></tr>
+<tr><td class="ink">flat_plate</td><td>round holes, countersink, slots, rectangle, corner rounds</td></tr>
+<tr><td class="ink">l_bracket</td><td>one bend, holes on both walls, flat length</td></tr>
+<tr><td class="ink">u_channel</td><td>two bends to the same side, cutouts in the base</td></tr>
+<tr><td class="ink">z_bracket</td><td>up and down bends, offset, radius notch</td></tr>
+<tr><td class="ink">hemmed_bracket</td><td>45° bend followed by a 180° hem</td></tr>
+<tr><td class="ink">mixed_features</td><td>sharp bend, extruded hole, rounded rectangle, triangle</td></tr>
+<tr class="hl"><td class="ink">block</td><td>a 50 × 30 × 20 block that must be rejected</td></tr>
+</table>
+<div class="col" style="gap:24px;">
+<div class="card o-edge" style="gap:10px; padding:24px 32px;">
+<p class="ct">Ground truth by construction</p>
+<p class="cb">Each part is built in code from known dimensions (smfr/samples.py), so the right answer is known exactly.</p>
+</div>
+<div class="card o-edge" style="gap:10px; padding:24px 32px;">
+<p class="ct">14 pytest tests, 2 seconds</p>
+<p class="cb">Counts, dimensions, flat length, rejection of the block, a STEP write-read round trip and a rotated copy of the U-channel.</p>
+</div>
+<div class="card b-edge" style="gap:10px; padding:24px 32px;">
+<p class="ct">Two implementations must agree</p>
+<p class="cb">The browser version is checked against Python on every part, by GitHub Actions on every push.</p>
+</div>
+</div>
+</div>
+<div class="foot"><p class="fl">Sheet metal feature recognition · Seminar</p><div class="pnum"></div></div>
+<aside>Testing is the habit to take home. Most bugs in this project were found by a test part, not by reading code: the countersink split in two, the bend angle overestimated, the collar bore reported as a cutout, the block accepted as sheet metal. The negative test, a part that must not be recognised, is easy to forget and very valuable. After the seminar, students should test with real STEP files from their own CAD system, where the answer is known from the model tree.</aside>
+</section>

@@ -1,0 +1,21 @@
+<section id="setup">
+<div class="head">
+<p class="eyebrow">SET-UP · 10 MINUTES</p>
+<h2>Install once, check four things</h2>
+</div>
+<div style="display:grid; grid-template-columns:1090px 1fr; gap:48px; align-items:start;">
+<div class="code" style="line-height:1.5;">python&nbsp;-m&nbsp;venv&nbsp;.venv<br>source&nbsp;.venv/bin/activate&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm">#&nbsp;Windows:&nbsp;.venv\Scripts\activate</span><br>pip&nbsp;install&nbsp;cadquery-ocp&nbsp;numpy&nbsp;matplotlib&nbsp;pytest<br>python&nbsp;-c&nbsp;"import&nbsp;OCP;&nbsp;print('OpenCASCADE&nbsp;OK')"<br><br>cd&nbsp;sheetmetal_fr&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm">#&nbsp;the&nbsp;course&nbsp;project&nbsp;folder</span><br>python&nbsp;-m&nbsp;smfr.samples&nbsp;samples&nbsp;&nbsp;&nbsp;<span class="cm">#&nbsp;build&nbsp;the&nbsp;7&nbsp;test&nbsp;parts</span><br>python&nbsp;-m&nbsp;smfr&nbsp;samples/l_bracket.step<br>python&nbsp;-m&nbsp;pytest&nbsp;-q&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm">#&nbsp;expect:&nbsp;14&nbsp;passed</span></div>
+<div class="card o-edge" style="gap:14px;">
+<p class="ct">You are ready when</p>
+<ul class="cl">
+<li>the import prints <span class="mono ink">OpenCASCADE OK</span></li>
+<li>samples/ holds 7 .step files</li>
+<li>the L-bracket report shows 1 bend and 4 round holes</li>
+<li>pytest reports 14 passed, in about 2 s</li>
+</ul>
+</div>
+</div>
+<p class="cap">cadquery-ocp is a ready-made wheel for Windows, macOS and Linux, Python 3.11–3.14: no compiler, no conda. It also pulls in VTK, so expect a download of well over 100 MB.</p>
+<div class="foot"><p class="fl">Sheet metal feature recognition · Seminar</p><div class="pnum"></div></div>
+<aside>Do this during the break, or better, send it out before the seminar. The most common problems: an unsupported Python version (cadquery-ocp needs 3.11 to 3.14), installing into the wrong environment (check with which python or where python), and corporate proxies blocking pip. If one student cannot install, pair them with a neighbour for the lab. Everything else in the seminar only needs these four packages.</aside>
+</section>

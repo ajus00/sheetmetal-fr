@@ -1,0 +1,18 @@
+<section id="code-read">
+<div class="head">
+<p class="eyebrow">CODE 1 · STEPS 1–2</p>
+<h2>Read a STEP file and list its faces</h2>
+</div>
+<div style="display:grid; grid-template-columns:1010px 1fr; gap:48px; align-items:start;">
+<div class="code" style="line-height:1.35; padding:28px 36px; font-size:22px;"><span class="kw">from</span>&nbsp;OCP.STEPControl&nbsp;<span class="kw">import</span>&nbsp;STEPControl_Reader<br><span class="kw">from</span>&nbsp;OCP.TopExp&nbsp;<span class="kw">import</span>&nbsp;TopExp<br><span class="kw">from</span>&nbsp;OCP.TopAbs&nbsp;<span class="kw">import</span>&nbsp;TopAbs_FACE<br><span class="kw">from</span>&nbsp;OCP.TopoDS&nbsp;<span class="kw">import</span>&nbsp;TopoDS<br><span class="kw">from</span>&nbsp;OCP.BRepAdaptor&nbsp;<span class="kw">import</span>&nbsp;BRepAdaptor_Surface<br><span class="kw">from</span>&nbsp;OCP.collections&nbsp;<span class="kw">import</span>&nbsp;(<br>&nbsp;&nbsp;&nbsp;&nbsp;IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher&nbsp;<span class="kw">as</span>&nbsp;ShapeMap)<br><br>reader&nbsp;=&nbsp;STEPControl_Reader()<br>reader.ReadFile("samples/l_bracket.step")<br>reader.TransferRoots()<br>shape&nbsp;=&nbsp;reader.OneShape()<br><br>faces&nbsp;=&nbsp;ShapeMap()<br>TopExp.MapShapes_s(shape,&nbsp;TopAbs_FACE,&nbsp;faces)&nbsp;&nbsp;&nbsp;<span class="cm">#&nbsp;faces&nbsp;1..n</span><br><span class="kw">for</span>&nbsp;i&nbsp;<span class="kw">in</span>&nbsp;range(1,&nbsp;faces.Extent()&nbsp;+&nbsp;1):<br>&nbsp;&nbsp;&nbsp;&nbsp;surf&nbsp;=&nbsp;BRepAdaptor_Surface(TopoDS.Face(faces.FindKey(i)))<br>&nbsp;&nbsp;&nbsp;&nbsp;print(i,&nbsp;surf.GetType())</div>
+<div class="col" style="gap:20px;">
+<p class="cb"><b class="ink">OCP mirrors the C++ API</b> of OpenCASCADE. Static methods get a <span class="mono ink">_s</span> suffix: <span class="mono ink">TopExp.MapShapes_s</span>.</p>
+<p class="cb"><b class="ink">Casting:</b> <span class="mono ink">TopoDS.Face(s)</span> turns a generic shape into a face.</p>
+<p class="cb"><b class="ink">The map numbers every face.</b> That number is the face's id everywhere else: F1 … F14.</p>
+<p class="cb"><b class="ink">BRepAdaptor_Surface</b> gives the geometry: <span class="mono ink">.Plane()</span>, <span class="mono ink">.Cylinder().Radius()</span>, <span class="mono ink">.Cone()</span>.</p>
+<p class="cap">Output: 14 lines, 8 × GeomAbs_Plane and 6 × GeomAbs_Cylinder.</p>
+</div>
+</div>
+<div class="foot"><p class="fl">Sheet metal feature recognition · Seminar</p><div class="pnum"></div></div>
+<aside>Type this live if you can. It is the hello world of CAD programming, and it works on any STEP file the students bring. The odd import of ShapeMap is an OCP naming detail: in C++ the class is TopTools_IndexedMapOfShape. Tip: the OpenCASCADE reference documentation is written for C++, but the names map one to one, so students can search for the C++ class name.</aside>
+</section>

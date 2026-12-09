@@ -1,0 +1,47 @@
+<section id="surfaces">
+<div class="head">
+<p class="eyebrow">SURFACE TYPES</p>
+<h2>Three surface types cover almost every part</h2>
+</div>
+<div class="grid3">
+<div class="card b-edge">
+<p class="ct">Plane</p>
+<p class="cb">Walls, edge faces, straight cut edges.</p>
+<p class="cb"><b class="ink">We read:</b> a point and the outward normal <b class="ink">n</b>.</p>
+</div>
+<div class="card o-edge">
+<p class="ct">Cylinder</p>
+<p class="cb">Bends, hole walls, slot ends, rounded corners.</p>
+<p class="cb"><b class="ink">We read:</b> axis point, axis direction <b class="ink">a</b>, radius <b class="ink">R</b>.</p>
+</div>
+<div class="card b-edge">
+<p class="ct">Cone</p>
+<p class="cb">Countersinks and chamfers.</p>
+<p class="cb"><b class="ink">We read:</b> axis and half-angle.</p>
+</div>
+</div>
+<div style="display:grid; grid-template-columns:460px 1fr; gap:64px; align-items:center;">
+<div style="position:relative; width:460px; height:300px;">
+<svg style="position:absolute; left:0; top:0" width="460" height="290" viewBox="0 0 460 290" aria-label="Cross-section of a bend: the inner arc has its outward normal pointing towards the bend axis (concave), the outer arc has its outward normal pointing away from the axis (convex)">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#16202E"/></marker></defs>
+<path d="M170 250 A90 90 0 0 0 80 160 L80 100 A150 150 0 0 1 230 250 Z" fill="#F6E3CF" stroke="#E8892B" stroke-width="3"/>
+<circle cx="80" cy="250" r="6" fill="#16202E"/>
+<path d="M80 250 L186.1 143.9" stroke="#646B77" stroke-width="2" stroke-dasharray="7 6" fill="none"/>
+<path d="M143.6 186.4 L115.3 214.7" stroke="#16202E" stroke-width="3" fill="none" marker-end="url(#ah)"/>
+<path d="M186.1 143.9 L222 108" stroke="#16202E" stroke-width="3" fill="none" marker-end="url(#ah)"/>
+</svg>
+<p style="position:absolute; left:8px; top:258px; width:70px; font-size:24px; color:#646B77;">axis</p>
+<p style="position:absolute; left:236px; top:60px; width:220px; font-size:24px; color:#16202E;"><b>convex</b>: n·r &gt; 0</p>
+<p style="position:absolute; left:110px; top:258px; width:260px; font-size:24px; color:#16202E;"><b>concave</b>: n·r &lt; 0</p>
+<p style="position:absolute; left:120px; top:96px; width:40px; font-size:24px; font-style:italic; color:#646B77;">r</p>
+</div>
+<div class="col" style="gap:18px;">
+<p class="ct">Convex or concave? One dot product.</p>
+<p class="cb">Take a point on the cylinder face, its <b class="ink">outward</b> normal n and the radial vector r from the axis to that point. The sign of n·r tells you which side the material is on.</p>
+<p class="cb">Outside of a bend and corner rounds are <b class="ink">convex</b>. Inside of a bend, hole walls and notches are <b class="ink">concave</b>.</p>
+<p class="cap">Faces of other types (B-spline, torus) usually come from formed features such as louvers or embosses.</p>
+</div>
+</div>
+<div class="foot"><p class="fl">Sheet metal feature recognition · Seminar</p><div class="pnum"></div></div>
+<aside>Because a STEP file stores exact analytic surfaces, every bend and every hole is a true cylinder with a known axis and radius. The convexity test is the first piece of real geometry reasoning in the seminar, so draw it on the board as well. The normal must be the outward normal of the solid, which means respecting the face orientation (the .F. flag); OpenCASCADE gives you the oriented normal if you ask through BRepGProp_Face.</aside>
+</section>

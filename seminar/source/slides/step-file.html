@@ -1,0 +1,19 @@
+<section id="step-file">
+<div class="head">
+<p class="eyebrow">STEP · ISO 10303-21</p>
+<h2>Inside a STEP file: plain text, one entity per line</h2>
+</div>
+<div style="display:grid; grid-template-columns:800px 1fr; gap:56px; align-items:start;">
+<div class="code" style="line-height:1.45;">ISO-10303-21;<br>FILE_SCHEMA((<span class="kw">'AUTOMOTIVE_DESIGN ...'</span>));<br>DATA;<br>#15 = MANIFOLD_SOLID_BREP('',#16);<br>#16 = CLOSED_SHELL('',(#17,#207,#283,...));<br>#17 = ADVANCED_FACE('',(<span class="kw">#18,#137,#172</span>),#32,<span class="kw">.F.</span>);<br>#18 = FACE_BOUND('',#19,.F.);<br>#19 = EDGE_LOOP('',(#20,#55,#83,#111));<br>#21 = EDGE_CURVE('',#22,#24,#26,.T.);<br>#32 = PLANE('',#33);<br>#33 = AXIS2_PLACEMENT_3D('',#34,#35,#36);<br>#34 = CARTESIAN_POINT('',(0.,0.,1.));<br>#35 = DIRECTION('',(0.,0.,<span class="kw">-1.</span>));<br>#100 = CYLINDRICAL_SURFACE('',#101,<span class="kw">2.</span>);</div>
+<div class="col" style="gap:22px;">
+<p class="cb"><b class="ink">Header</b> names the schema: AP214 here. AP203 and AP242 are the other common ones; all carry the same solid geometry.</p>
+<p class="cb"><b class="ink">Each line is an entity</b>, #id = TYPE(arguments). Arguments point to other entities, so the file is a graph.</p>
+<p class="cb"><b class="ink">Topology:</b> shell → face → bound → loop → edge. Face #17 has three bounds: its outline plus two holes.</p>
+<p class="cb"><b class="ink">Geometry:</b> the plane #32 sits at z = 1 with normal −z. Cylinder #100 has radius 2 = t: a bend candidate.</p>
+<p class="cb"><b class="o">.F.</b> means the face normal is <i>opposite</i> to the surface normal. So face #17 really faces +z: it is the top of the base. Ignore this flag and convex becomes concave.</p>
+</div>
+</div>
+<p class="cap">Excerpt from samples/l_bracket.step: 1 273 lines in total, 14 faces (8 planes, 6 cylinders). You will never parse this by hand; OpenCASCADE does it.</p>
+<div class="foot"><p class="fl">Sheet metal feature recognition · Seminar</p><div class="pnum"></div></div>
+<aside>If possible, open the actual file in a text editor and scroll. Make the point that STEP is not a mesh like STL: the cylinder is stored as an exact cylinder with an axis and a radius, so we can read the bend radius directly instead of estimating it. The .F. orientation flag is the single most common source of bugs in hand-written recognizers; we come back to it in the pitfalls.</aside>
+</section>

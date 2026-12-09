@@ -1,0 +1,26 @@
+<section id="webapp">
+<div class="head">
+<p class="eyebrow">BONUS · THE SAME ALGORITHM IN A BROWSER</p>
+<h2>From a Python script to a web app</h2>
+</div>
+<div style="display:grid; grid-template-columns:1fr 64px 1fr 64px 1fr 64px 1fr; align-items:center;">
+<div class="card" style="padding:20px 24px; gap:6px; min-height:132px;"><p class="ct" style="font-size:26px;">STEP file</p><p class="cb">dropped on the page; never uploaded</p></div>
+<x-shape kind="arrow-right" style="width:44px; height:28px; background:#E8892B; justify-self:center;"></x-shape>
+<div class="card" style="padding:20px 24px; gap:6px; min-height:132px;"><p class="ct" style="font-size:26px;">OpenCASCADE</p><p class="cb">compiled to WebAssembly, in a Web Worker</p></div>
+<x-shape kind="arrow-right" style="width:44px; height:28px; background:#E8892B; justify-self:center;"></x-shape>
+<div class="card o-edge" style="padding:20px 24px; gap:6px; min-height:132px;"><p class="ct" style="font-size:26px;">Recognizer</p><p class="cb">the same rules, ported to JavaScript</p></div>
+<x-shape kind="arrow-right" style="width:44px; height:28px; background:#E8892B; justify-self:center;"></x-shape>
+<div class="card" style="padding:20px 24px; gap:6px; min-height:132px;"><p class="ct" style="font-size:26px;">three.js viewer</p><p class="cb">click a feature to highlight it</p></div>
+</div>
+<div style="display:grid; grid-template-columns:720px 1fr; gap:56px; align-items:start;">
+<img class="shot" src="/_blob/2eab01f201771b141440fd744033564f" alt="Mixed-features part in the 3D viewer with the extruded hole X1 highlighted in blue" style="width:720px; height:448px;">
+<div class="col" style="gap:20px;">
+<p class="cb"><b class="ink">About 50–150 ms per sample part</b>, including reading the STEP file.</p>
+<p class="cb"><b class="ink">No server:</b> static files on GitHub Pages. The part never leaves the user's computer, which matters for confidential designs.</p>
+<p class="cb"><b class="ink">Kept honest by tests:</b> the cross-check compares every result with the Python reference.</p>
+<p class="cap">Left: the extruded hole X1 on the mixed-features part, ID 8, OD 10.4, 4 mm high.</p>
+</div>
+</div>
+<div class="foot"><p class="fl">Sheet metal feature recognition · Seminar</p><div class="pnum"></div></div>
+<aside>This slide is optional. It shows that once the rules are clear and tested, moving them to another platform is straightforward, because OpenCASCADE exists in many forms: C++, Python, WebAssembly. The JavaScript port is about 850 lines, one to one with the Python. A nice student project: add a feature to both versions and extend the cross-check.</aside>
+</section>

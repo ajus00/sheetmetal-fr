@@ -1,0 +1,33 @@
+<section id="thickness">
+<div class="head">
+<p class="eyebrow">STEP 3 · THICKNESS</p>
+<h2>Thickness is a vote, not a measurement</h2>
+</div>
+<div class="split" style="grid-template-columns:1fr 680px;">
+<div class="col" style="gap:20px;">
+<p class="cb">For every planar face A, find its <b class="ink">partner</b> B:</p>
+<ol class="cl">
+<li>B's normal is opposite: n<sub>A</sub>·n<sub>B</sub> ≈ −1</li>
+<li>B lies behind A: d = (o<sub>A</sub> − o<sub>B</sub>)·n<sub>A</sub> &gt; 0</li>
+<li>B overlaps A: points of A moved by −d·n<sub>A</sub> land inside B</li>
+<li>Of all such faces, B is the nearest</li>
+</ol>
+<p class="cb">Each face votes for its distance d with its area. Distances within 1 % count as one. The heaviest vote wins:</p>
+<p class="formula">t = area-weighted mode of d</p>
+<p class="cap">If you already know t, pass it in instead: python -m smfr part.step -t 2</p>
+</div>
+<div class="card o-edge" style="gap:16px;">
+<p class="ct">Votes on flat_plate.step</p>
+<table>
+<tr><th>Distance d (mm)</th><th style="text-align:right">Faces</th><th style="text-align:right">Voting area mm²</th></tr>
+<tr class="hl"><td class="ink"><b>2.0</b> (the sheet)</td><td style="text-align:right">2</td><td style="text-align:right"><b class="ink">17 547</b></td></tr>
+<tr><td>80.0 (across)</td><td style="text-align:right">2</td><td style="text-align:right">440</td></tr>
+<tr><td>120.0 (along)</td><td style="text-align:right">2</td><td style="text-align:right">280</td></tr>
+<tr><td>16–48 (cutout walls)</td><td style="text-align:right">8</td><td style="text-align:right">304</td></tr>
+</table>
+<p class="cb">Edge faces also come in opposite pairs, and so do the walls of a cutout, but their areas are tiny. The sheet faces win by a factor of 40.</p>
+</div>
+</div>
+<div class="foot"><p class="fl">Sheet metal feature recognition · Seminar</p><div class="pnum"></div></div>
+<aside>Why not just take the smallest distance? Because small features create small distances too: a narrow strip of material between a cutout and the edge of the part can be only a few millimetres wide, and its two edge faces form an opposite, overlapping pair. Why the overlap test? The two sides of a sheet must face each other. Faces that are parallel and opposite but sit side by side, for example on two different flanges, are not the two sides of one sheet, and the overlap test rejects them. Area weighting makes the method robust: the sheet faces are by far the largest faces of any sheet metal part. If no pair exists at all, the part is not sheet metal.</aside>
+</section>

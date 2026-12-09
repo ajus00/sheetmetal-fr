@@ -1,0 +1,30 @@
+<section id="problem">
+<div class="head">
+<p class="eyebrow">THE PROBLEM</p>
+<h2>A STEP file has geometry, not design intent</h2>
+</div>
+<div style="display:grid; grid-template-columns:1fr 120px 1fr; gap:24px; align-items:center;">
+<div class="card b-edge">
+<p class="ct">What the file contains</p>
+<ul class="cl">
+<li>Surfaces: planes, cylinders, cones, splines</li>
+<li>Edges and vertices with coordinates</li>
+<li>Topology: which faces touch which</li>
+<li>No word “bend”, “hole” or “thickness” anywhere</li>
+</ul>
+</div>
+<x-shape kind="arrow-right" style="width:96px; height:48px; background:#E8892B; align-self:center;"></x-shape>
+<div class="card o-edge">
+<p class="ct">What manufacturing needs</p>
+<ul class="cl">
+<li>Thickness → material, blank, machine choice</li>
+<li>Bends: count, angle, radius → press brake setup</li>
+<li>Holes, slots, cutouts → laser or punch program</li>
+<li>Flat pattern → nesting, cutting time, cost</li>
+</ul>
+</div>
+</div>
+<p class="lede"><b class="ink">Feature recognition</b> rebuilds that design intent automatically, from the geometry alone. It is used for quoting, design-for-manufacturing checks, CAM and process planning.</p>
+<div class="foot"><p class="fl">Sheet metal feature recognition · Seminar</p><div class="pnum"></div></div>
+<aside>Ask the class: if a supplier emails you a STEP file and asks for a price in ten minutes, what do you need to know? Thickness, number of bends, cut length, number of holes, flat size. The native CAD file (SolidWorks, Inventor, Creo) knows these because the designer created a Sheet Metal Bend feature. But STEP is a neutral exchange format: it stores the final shape only, the feature tree is gone. So we must recover the features from the shape. That is feature recognition.</aside>
+</section>

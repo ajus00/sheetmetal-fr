@@ -1,0 +1,27 @@
+<section id="ex1">
+<div class="head">
+<p class="eyebrow">EXERCISE 1 · 15 MINUTES</p>
+<h2>Read a STEP file and list its faces</h2>
+</div>
+<div class="split" style="grid-template-columns:1fr 760px;">
+<div class="col" style="gap:20px;">
+<p class="cb"><b class="ink">Task:</b> write <span class="mono ink">list_faces(path)</span>. Return one tuple (index, type, area, radius) per face.</p>
+<ul class="cl">
+<li>Start from the code on slide "Read a STEP file and list its faces".</li>
+<li>Area: <span class="mono ink">BRepGProp.SurfaceProperties_s(face, props)</span>, then <span class="mono ink">props.Mass()</span></li>
+<li>Type: compare <span class="mono ink">surf.GetType()</span> with GeomAbs_Plane, GeomAbs_Cylinder, GeomAbs_Cone</li>
+<li>Radius: <span class="mono ink">surf.Cylinder().Radius()</span></li>
+</ul>
+<div class="card o-edge" style="gap:10px; padding:24px 32px;">
+<p class="ct">Then answer, from the output only</p>
+<p class="cb">Which faces form the bend? Which are holes? How thick is the sheet?</p>
+</div>
+</div>
+<div class="col" style="gap:12px;">
+<p class="cap">Expected for l_bracket.step (excerpt)</p>
+<div class="code" style="line-height:1.45;">F1&nbsp;&nbsp;&nbsp;plane&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;area&nbsp;&nbsp;&nbsp;2933.63<br>F2&nbsp;&nbsp;&nbsp;plane&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;area&nbsp;&nbsp;&nbsp;&nbsp;120.00<br>F5&nbsp;&nbsp;&nbsp;cylinder&nbsp;&nbsp;area&nbsp;&nbsp;&nbsp;&nbsp;188.50&nbsp;&nbsp;R&nbsp;2.00<br>F6&nbsp;&nbsp;&nbsp;cylinder&nbsp;&nbsp;area&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;40.84&nbsp;&nbsp;R&nbsp;3.25<br>F12&nbsp;&nbsp;cylinder&nbsp;&nbsp;area&nbsp;&nbsp;&nbsp;&nbsp;376.99&nbsp;&nbsp;R&nbsp;4.00<br>…<br>Faces&nbsp;by&nbsp;type:&nbsp;{'plane':&nbsp;8,&nbsp;'cylinder':&nbsp;6}</div>
+</div>
+</div>
+<div class="foot"><p class="fl">Sheet metal feature recognition · Seminar</p><div class="pnum"></div></div>
+<aside>Answers: F5 and F12 are a coaxial pair with radii 2 and 4, so a bend with Ri = 2 and t = 2. F6, F7, F13 and F14 have radius 3.25: four holes of diameter 6.5. Thickness: the difference of the bend radii, 2 mm, which the big plane pairs will confirm in exercise 2. Students who finish early can print the outward normal of each plane, or try a STEP file from their own CAD system.</aside>
+</section>

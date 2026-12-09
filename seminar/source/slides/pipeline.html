@@ -1,0 +1,20 @@
+<section id="pipeline">
+<div class="head">
+<p class="eyebrow">OVERVIEW</p>
+<h2>Nine steps from a STEP file to a feature list</h2>
+</div>
+<div class="grid3" style="gap:24px 32px;">
+<div class="card" style="flex-direction:row; gap:20px; padding:24px 28px; align-items:flex-start;"><p class="badge blue">1</p><div class="col" style="gap:6px;"><p class="ct">Read and index</p><p class="cb">STEP → solid; number every face and edge.</p></div></div>
+<div class="card" style="flex-direction:row; gap:20px; padding:24px 28px; align-items:flex-start;"><p class="badge blue">2</p><div class="col" style="gap:6px;"><p class="ct">Characterise faces</p><p class="cb">Type, area, normal or axis, radius, convexity.</p></div></div>
+<div class="card" style="flex-direction:row; gap:20px; padding:24px 28px; align-items:flex-start;"><p class="badge">3</p><div class="col" style="gap:6px;"><p class="ct">Thickness</p><p class="cb">Nearest opposite parallel face, area-weighted vote.</p></div></div>
+<div class="card" style="flex-direction:row; gap:20px; padding:24px 28px; align-items:flex-start;"><p class="badge">4</p><div class="col" style="gap:6px;"><p class="ct">Walls</p><p class="cb">Plane pairs exactly t apart, grouped.</p></div></div>
+<div class="card" style="flex-direction:row; gap:20px; padding:24px 28px; align-items:flex-start;"><p class="badge">5</p><div class="col" style="gap:6px;"><p class="ct">Bends</p><p class="cb">Coaxial concave + convex cylinders, ΔR = t.</p></div></div>
+<div class="card" style="flex-direction:row; gap:20px; padding:24px 28px; align-items:flex-start;"><p class="badge">6</p><div class="col" style="gap:6px;"><p class="ct">Cutouts</p><p class="cb">Inner loops of wall faces, then classify.</p></div></div>
+<div class="card" style="flex-direction:row; gap:20px; padding:24px 28px; align-items:flex-start;"><p class="badge">7</p><div class="col" style="gap:6px;"><p class="ct">Contour</p><p class="cb">Leftover cylinders on the outline.</p></div></div>
+<div class="card" style="flex-direction:row; gap:20px; padding:24px 28px; align-items:flex-start;"><p class="badge">8</p><div class="col" style="gap:6px;"><p class="ct">Leftovers</p><p class="cb">Unclaimed faces: possibly a formed feature.</p></div></div>
+<div class="card" style="flex-direction:row; gap:20px; padding:24px 28px; align-items:flex-start;"><p class="badge blue">9</p><div class="col" style="gap:6px;"><p class="ct">Topology and flat</p><p class="cb">Up/down, offsets, bend allowance, flat blank.</p></div></div>
+</div>
+<p class="cap">Blue: geometry and bookkeeping. Orange: recognition rules. Each step is 20–80 lines of Python in smfr/recognizer.py.</p>
+<div class="foot"><p class="fl">Sheet metal feature recognition · Seminar</p><div class="pnum"></div></div>
+<aside>The order matters. Thickness must come first because every later rule compares distances and radii with t. Walls come before bends because a bend is defined as something that connects two walls. Cutouts come after bends so a hole crossing a bend is not confused with the bend itself. Whatever is left at the end is reported, not silently dropped: a recognizer should say what it did not understand.</aside>
+</section>

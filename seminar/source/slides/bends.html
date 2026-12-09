@@ -1,0 +1,28 @@
+<section id="bends">
+<div class="head">
+<p class="eyebrow">STEP 5 · BENDS</p>
+<h2>A bend is a coaxial cylinder pair with R<sub>o</sub> − R<sub>i</sub> = t</h2>
+</div>
+<div style="display:grid; grid-template-columns:1fr 458px; gap:64px; align-items:start;">
+<div class="col" style="gap:20px;">
+<p class="cb"><b class="ink">Pair</b> a concave cylinder (inner) with a convex one (outer) when all three hold:</p>
+<ul class="cl">
+<li>same axis: directions parallel and axis lines within tolerance</li>
+<li>R<sub>outer</sub> − R<sub>inner</sub> = t</li>
+<li>their extents along the axis overlap</li>
+</ul>
+<p class="cb"><b class="ink">Bend angle θ</b> = how far the faces wrap around the axis. Classify by θ:</p>
+<table>
+<tr><th style="width:36%">Condition</th><th>Result</th></tr>
+<tr><td>θ ≥ 358°</td><td>extruded hole (collar), not a bend</td></tr>
+<tr><td>170° ≤ θ &lt; 358°</td><td>hem</td></tr>
+<tr class="hl"><td>θ &lt; 170°</td><td class="ink">bend</td></tr>
+<tr><td>convex R = t alone, two walls</td><td>sharp bend (Ri = 0)</td></tr>
+</table>
+<p class="cb"><b class="ink">B1 on the U-channel:</b> 90°, Ri 3.0, length 100, BA 5.749, BD 3.251, connects W1 → W2.</p>
+</div>
+<img class="shot" src="/_blob/e81f27444faa35fab21db4323243f284" alt="U-channel in the 3D viewer with bend B1 highlighted in blue and the rest dimmed" style="width:458px; height:600px;">
+</div>
+<div class="foot"><p class="fl">Sheet metal feature recognition · Seminar</p><div class="pnum"></div></div>
+<aside>Why the union of intervals for the angle? A bend can be split into several cylinder faces, for example when a hole crosses it, and simply adding their angles double-counts. The collar case shows why classification by angle matters: an extruded hole is also a concave and convex cylinder pair with a radius difference of t, but it goes all the way round. The walls a bend connects are simply the wall faces next to its cylinders in the adjacency graph. A sharp bend, modelled with zero inside radius, has no inner cylinder at all: the inside is just an edge between two walls, while the outside is a cylinder of radius t.</aside>
+</section>

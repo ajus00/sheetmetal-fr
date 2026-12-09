@@ -1,0 +1,17 @@
+<section id="demo">
+<div class="head">
+<p class="eyebrow">WHERE WE ARE GOING</p>
+<h2>The finished tool, running in a browser</h2>
+</div>
+<div style="display:grid; grid-template-columns:1080px 1fr; gap:56px; align-items:start;">
+<img class="shot" src="/_blob/4992d9ea99f90f468df51a958640511a" alt="Screenshot of the feature recognition web app: a U-channel in a 3D viewer with its slot highlighted, and a results panel listing thickness 1.5 mm, two 90° bends, a rectangular cutout, an obround slot and two round holes" style="width:1080px; height:632px;">
+<div class="col" style="gap:28px;">
+<div class="row" style="gap:20px; align-items:flex-start;"><p class="badge">1</p><p class="cb"><b class="ink">Drop a STEP file.</b> It is read in the browser; nothing is uploaded.</p></div>
+<div class="row" style="gap:20px; align-items:flex-start;"><p class="badge">2</p><p class="cb"><b class="ink">Get every feature</b> with its dimensions: thickness, walls, bends, holes, slots, cutouts.</p></div>
+<div class="row" style="gap:20px; align-items:flex-start;"><p class="badge">3</p><p class="cb"><b class="ink">Get manufacturing numbers:</b> bend allowance, bend deduction, flat blank size.</p></div>
+<p class="cap">Behind it is about 600 lines of rules. In the lab you write the core of them in Python.</p>
+</div>
+</div>
+<div class="foot"><p class="fl">Sheet metal feature recognition · Seminar</p><div class="pnum"></div></div>
+<aside>Live demo if you have a projector and internet: open the web app, pick the U-channel sample, click a bend and a slot in the list, change the K-factor and re-run. Then drop a STEP file exported from the CAD system the students use. Point out that the algorithm takes about a tenth of a second. The same algorithm exists as a Python command-line tool, which is the reference implementation we will dissect.</aside>
+</section>

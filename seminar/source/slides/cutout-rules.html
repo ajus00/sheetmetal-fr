@@ -1,0 +1,20 @@
+<section id="cutout-rules">
+<div class="head">
+<p class="eyebrow">STEP 6 · CLASSIFY</p>
+<h2>Name the cutout from the faces around it</h2>
+</div>
+<table>
+<tr><th style="width:42%">Faces around the opening</th><th style="width:22%">Type</th><th style="width:36%">Parameters</th></tr>
+<tr><td>Concave cylinders, one axis, one radius</td><td class="ink">Round hole</td><td>Ø = 2R</td></tr>
+<tr><td>Cylinder + cone on one axis</td><td class="ink">Countersunk hole</td><td>Ø, countersink Ø, angle = 2 × half-angle</td></tr>
+<tr><td>Cylinders on one axis, two radii</td><td class="ink">Counterbored hole</td><td>Ø, counterbore Ø and depth</td></tr>
+<tr><td>2 equal half-cylinders + 2 opposite planes</td><td class="ink">Obround slot</td><td>length = centre distance + 2R, width = 2R</td></tr>
+<tr><td>4 planes: 2 opposite pairs at 90°</td><td class="ink">Rectangular cutout</td><td>length, width from the pair distances</td></tr>
+<tr><td>Same + 4 equal cylinders</td><td class="ink">Rounded rectangle</td><td>length, width, corner R</td></tr>
+<tr><td>Planes only, any other number</td><td class="ink">Polygonal cutout</td><td>number of sides</td></tr>
+<tr class="hl"><td>Anything else</td><td class="ink">Irregular cutout</td><td>surface counts, for a human to check</td></tr>
+</table>
+<p class="cb"><b class="ink">On flat_plate.step:</b> 2 round holes Ø6 · rectangle 25 × 15 · slots 20 × 6 and 30 × 8 · countersunk Ø5 / Ø8 × 90°. All match the CAD model.</p>
+<div class="foot"><p class="fl">Sheet metal feature recognition · Seminar</p><div class="pnum"></div></div>
+<aside>The rules are checked in this order and the first match wins. Each rule is a few lines of code counting surface types and checking one or two geometric relations, such as coaxial, equal radius or opposite normals. Point out the last row: when nothing matches, the recognizer says so and keeps the evidence. In the lab, exercise 4 asks students to add a row to this table.</aside>
+</section>
