@@ -1,6 +1,8 @@
 # smfr — Sheet Metal Feature Recognition from STEP files
 
-**▶ Web app: `https://OWNER.github.io/REPO/`.** Drop in a STEP file and see its features in 3D.
+**▶ Web app: [ajumenon.com/sheetmetal-fr](https://ajumenon.com/sheetmetal-fr/)** · **Slides: [seminar deck](https://ajumenon.com/sheetmetal-fr/seminar/)** · **About: [project page](https://ajumenon.com/feature-recognition/)**
+
+Drop in a STEP file and see its features in 3D.
 The file is processed entirely in your browser and is never uploaded.
 
 ![Web app screenshot](docs/screenshot.png)
@@ -134,6 +136,10 @@ Students fill in the TODOs in `lab/lab.py`: listing faces with OpenCASCADE (exer
 * Only tested so far on the synthetic parts. Real exports from SolidWorks, Inventor, Creo etc. should be checked;
   heavily split faces are handled by grouping, but tolerances may need tuning.
 
+## Author
+
+[Aju Sukumaran Menon](https://ajumenon.com), Jönköping University. Built as teaching material for a BSc seminar on sheet metal feature recognition.
+
 ## Repository layout
 
 ```
@@ -141,6 +147,7 @@ docs/                  GitHub Pages site (index.html, app.js, worker.js, recogni
 docs/vendor/occt/      OpenCASCADE WebAssembly build (LGPL-2.1, see LICENSE there)
 docs/vendor/three/     three.js (MIT)
 docs/samples/          sample STEP files used by the site
+docs/seminar/          the seminar deck and PDF, as served on the site
 seminar/               seminar slides (offline HTML + PDF), speaker notes, sources
 lab/                   seminar lab: starter with TODOs, checker, reference solution
 smfr/                  Python package: recognizer, CLI, sample-part generator
