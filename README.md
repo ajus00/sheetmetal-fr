@@ -3,6 +3,7 @@
 [![tests](https://github.com/ajus00/sheetmetal-fr/actions/workflows/tests.yml/badge.svg)](https://github.com/ajus00/sheetmetal-fr/actions/workflows/tests.yml)
 ![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-3776ab)
 ![OpenCASCADE](https://img.shields.io/badge/geometry-OpenCASCADE-2f5d84)
+![MIT licence](https://img.shields.io/badge/licence-MIT-6b7280)
 ![runs in the browser](https://img.shields.io/badge/web%20app-runs%20in%20your%20browser-c94f24)
 
 **[▶ Open the web app](https://ajumenon.com/sheetmetal-fr/)** · **[Seminar slides](https://ajumenon.com/sheetmetal-fr/seminar/)** · **[Project page](https://ajumenon.com/feature-recognition/)**
@@ -31,6 +32,7 @@ The web app runs entirely in your browser. The STEP file is never uploaded, so i
 - [Repository layout](#repository-layout)
 - [Known limitations](#known-limitations)
 - [Credits](#credits)
+- [Licence](#licence)
 
 ## Why
 
@@ -239,3 +241,11 @@ Built on [Open CASCADE Technology](https://dev.opencascade.org) (LGPL-2.1), [OCP
 Further reading: Joshi & Chang (1988), *Graph-based heuristics for recognition of machined features from a 3D solid model*,
 Computer-Aided Design 20(2); Han, Pratt & Regli (2000), *Manufacturing feature recognition from solid models: a status report*,
 IEEE Trans. Robotics and Automation 16(6); Jayaraman et al. (2021) *UV-Net* and Lambourne et al. (2021) *BRepNet*, CVPR.
+
+## Licence
+
+The code, slides and lab in this repository are released under the [MIT licence](LICENSE).
+
+Third-party code in `docs/vendor/` keeps its own licence: the OpenCASCADE WebAssembly build is LGPL-2.1
+(see `docs/vendor/occt/`) and three.js is MIT. The seminar fonts in `seminar/fonts/` are under the SIL Open Font Licence
+(licence files included).
