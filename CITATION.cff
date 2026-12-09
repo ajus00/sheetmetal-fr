@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this software or the seminar material, please cite it as below."
+title: "Sheet Metal Feature Recognition from STEP files"
+abstract: "Rule-based and curvature-based recognition of sheet metal features (walls, bends, hems, holes, cutouts, drawn regions) from STEP files, with a Python package, an in-browser web app built on OpenCASCADE, and a BSc seminar with a hands-on lab."
+type: software
+authors:
+  - family-names: "Sukumaran Menon"
+    given-names: "Aju"
+    affiliation: "Jönköping University"
+license: MIT
+repository-code: "https://github.com/ajus00/sheetmetal-fr"
+url: "https://ajumenon.com/feature-recognition/"
+keywords:
+  - sheet metal
+  - feature recognition
+  - STEP
+  - B-rep
+  - OpenCASCADE
+date-released: "2026-12-09"
